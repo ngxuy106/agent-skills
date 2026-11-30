@@ -1,0 +1,20 @@
+{
+  "project": "Demo_STM32_ESP32_Firmware",
+  "steps": [
+    {
+      "name": "Host Unit Tests (Unity Native)",
+      "command": ["gcc", "-Wall", "-Wextra", "-Iinclude", "test/test_main.c", "-o", "test/test_runner"],
+      "cwd": "."
+    },
+    {
+      "name": "Run Native Test Suite",
+      "command": ["test/test_runner"],
+      "cwd": "."
+    },
+    {
+      "name": "Static Analysis (Cppcheck)",
+      "command": ["cppcheck", "--enable=warning,style", "--error-exitcode=1", "src/"],
+      "cwd": "."
+    }
+  ]
+}

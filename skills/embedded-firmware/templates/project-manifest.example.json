@@ -1,0 +1,28 @@
+{
+  "project_name": "ESP32_S3_Gripper_Controller",
+  "hardware": {
+    "mcu": "ESP32-S3-WROOM-1-N8R8",
+    "architecture": "Xtensa Dual-Core LX7",
+    "board_revision": "Rev 1.2",
+    "clock_mhz": 240,
+    "flash_mb": 8,
+    "psram_mb": 8,
+    "power_supply_v": 3.3
+  },
+  "peripherals": {
+    "uart_debug": {"port": 0, "tx_pin": "GPIO43", "rx_pin": "GPIO44", "baud": 115200},
+    "i2c_sensor": {"port": 0, "scl_pin": "GPIO1", "sda_pin": "GPIO2", "speed_khz": 400},
+    "pwm_servos": {"timer": 0, "pins": ["GPIO10", "GPIO11", "GPIO12", "GPIO13"]}
+  },
+  "firmware": {
+    "framework": "ESP-IDF v5.2",
+    "rtos": "FreeRTOS SMP",
+    "memory_policy": "Static-Preferred, Monitored Internal Heap",
+    "performance_targets": {
+      "sampling_rate_ms": 10,
+      "inference_budget_ms": 5,
+      "control_update_ms": 10,
+      "max_stack_bytes": 4096
+    }
+  }
+}

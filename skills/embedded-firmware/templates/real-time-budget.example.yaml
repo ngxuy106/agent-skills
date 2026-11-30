@@ -1,0 +1,14 @@
+project: example
+target: UNKNOWN
+board_revision: UNKNOWN
+activities:
+  - name: sensor_acquisition
+    period_ms: 10
+    deadline_ms: 10
+    wcet_us: UNKNOWN
+    blocking_us: UNKNOWN
+    max_jitter_us: UNKNOWN
+    execution_context: task
+    acceptance: provisional
+notes:
+  - Replace placeholders with measured or derived evidence; do not treat example values as validated requirements.

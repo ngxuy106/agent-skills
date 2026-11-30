@@ -1,0 +1,13 @@
+# Firmware Acceptance Checklist
+- [ ] Exact MCU, board revision, compiler and framework recorded.
+- [ ] Requirements and numeric acceptance criteria defined.
+- [ ] Pin, clock, voltage and peripheral configuration cross-checked.
+- [ ] Error, timeout and recovery paths reviewed.
+- [ ] Shared-resource ownership and ISR/task interaction reviewed.
+- [ ] Stack, heap, Flash and RAM budgets checked.
+- [ ] Baseline and candidate measured comparably for performance changes.
+- [ ] Build command/result and static analysis status recorded.
+- [ ] Unit/integration/HIL status recorded; NOT RUN/BLOCKED explained.
+- [ ] Full diff reviewed; no unrelated changes.
+- [ ] Artifact checksum, recovery and rollback documented.
+- [ ] Hardware operation separately authorized.

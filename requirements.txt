@@ -1,0 +1,16 @@
+# Core document & PDF processing (report-architect & academic-pdf-translator)
+python-docx
+PyMuPDF
+pypdf
+pypdfium2
+numpy
+pywin32; sys_platform == "win32"
+
+# Layout translation engine (academic-pdf-translator - optional for layout branch)
+pdf2zh
+
+# Firmware config & specs (embedded-firmware)
+PyYAML
+
+# Diagrams (workflow-architect - also requires Graphviz binary on PATH)
+diagrams

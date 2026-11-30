@@ -1,0 +1,15 @@
+# Embedded Bug Report
+- Project / commit:
+- Exact MCU / board revision:
+- Framework / compiler / build config:
+- Failure category:
+- Reproduction:
+- Expected / actual behavior:
+- Logs / crash dump:
+- Frequency:
+- Recent changes:
+- Evidence:
+- Ranked hypotheses and falsification tests:
+- Approved change scope:
+- Regression results:
+- Residual risks:
