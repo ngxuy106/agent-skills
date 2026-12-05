@@ -27,7 +27,7 @@ if str(SKILL_SCRIPTS_DIR) not in sys.path:
 
 _RA_CANDIDATES = [
     SKILL_SCRIPTS_DIR.parents[1] / "report-architect" / "scripts",
-    Path.home() / ".gemini" / "config" / "skills" / "report-architect" / "scripts",
+    Path(r"C:\Users\PC\.gemini\config\skills\report-architect\scripts"),
 ]
 for _cand in _RA_CANDIDATES:
     if _cand.exists() and str(_cand) not in sys.path:

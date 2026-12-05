@@ -34,7 +34,7 @@ flowchart TD
 ## 1. Cách Sử Dụng Nhanh
 
 ```powershell
-python "<SKILL_DIR>/scripts/cli.py" --pdf "<đường_dẫn_file.pdf>" [tùy_chọn]
+python "C:\Users\PC\.gemini\config\skills\academic-pdf-translator\scripts\cli.py" --pdf "<đường_dẫn_file.pdf>" [tùy_chọn]
 ```
 
 ### Các tùy chọn chính

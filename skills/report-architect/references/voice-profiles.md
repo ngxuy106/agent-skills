@@ -39,7 +39,7 @@
 
 Nếu muốn báo cáo giống hệt cách hành văn cá nhân của bạn, tạo tệp `EXTEND.md` tại một trong hai vị trí (ưu tiên theo thứ tự):
 1. Theo dự án: `<thư_mục_dự_án>/.agents/report-architect/EXTEND.md`
-2. Toàn cục: `~/.gemini/config/skills/report-architect/EXTEND.md` (hoặc `<SKILL_DIR>/EXTEND.md`)
+2. Toàn cục: `C:\Users\PC\.gemini\config\skills\report-architect\EXTEND.md`
 
 Mẫu nội dung `EXTEND.md`:
 ```markdown

@@ -56,7 +56,7 @@ Trình bày ngắn gọn kết quả thẩm định (bảng so sánh top 2–3 l
 2. **Trọng tâm công việc:** Skill mới cần AI làm giỏi nhất tác vụ cụ thể nào (ví dụ: check lỗi, sinh code, chạy CLI, review...) và cần tránh điều gì?
 3. **Vị trí lưu:**
    - Theo dự án: `.agents/skills/<ten-skill>/SKILL.md`
-   - Dùng chung toàn máy (Global): `~/.gemini/config/skills/<ten-skill>/SKILL.md` (hoặc `~/.claude/skills/`, `~/.codex/skills/`)
+   - Dùng chung toàn máy (Global): `C:\Users\PC\.gemini\config\skills\<ten-skill>\SKILL.md`
 
 **Dừng lại chờ người dùng xác nhận** rồi mới sang Bước 4.
 

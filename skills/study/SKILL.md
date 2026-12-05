@@ -79,7 +79,7 @@ Mọi phản hồi bài giải hoặc hướng dẫn chuyên môn bắt buộc �
 
 ## 🔄 3. Tích hợp Quy trình 2 Vòng Bổ trợ (Hybrid Dual-Loop Workflow)
 1. **Vòng 1 (Khóa Barem & Bám Sát Trường)**: Tận dụng NotebookLM để đọc slide, giáo trình tiếng Việt, đề cương ôn thi của trường nhằm định vị chính xác barem chấm.
-2. **Vòng 2 (Thực Chiến & Bản Chất Quốc Tế)**: Tận dụng kho giáo trình tiếng Anh, datasheet hãng trong workspace dự án và terminal máy tính để kiểm chứng mã nguồn, biên dịch thực tế (Exit Code 0).
+2. **Vòng 2 (Thực Chiến & Bản Chất Quốc Tế)**: Tận dụng kho giáo trình tiếng Anh, datasheet hãng tại `C:\New folder` và terminal máy tính để kiểm chứng mã nguồn, biên dịch thực tế (Exit Code 0).
 
 ---
 

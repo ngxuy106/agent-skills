@@ -47,8 +47,7 @@ flowchart TD
 ### A. Tạo báo cáo DOCX chuẩn v2.1 ([`scripts/docx_builder.py`](scripts/docx_builder.py))
 ```python
 import sys
-from pathlib import Path
-sys.path.insert(0, str(Path("<SKILL_DIR>") / "scripts"))
+sys.path.insert(0, r"C:\Users\PC\.gemini\config\skills\report-architect\scripts")
 from docx_builder import ReportBuilder
 
 builder = ReportBuilder()  # Mặc định: Times New Roman 14pt, A4 lề 3-2-2-2 cm, đơn sắc
@@ -67,9 +66,9 @@ builder.save("output_report.docx")
 
 ### B. Kiểm tra mùi AI, Xuất PDF & Render Ảnh Kiểm Tra
 ```powershell
-python "<SKILL_DIR>/scripts/slop_checker.py" output_report.docx
-python "<SKILL_DIR>/scripts/pdf_exporter.py" output_report.docx output_report.pdf
-python "<SKILL_DIR>/scripts/preview.py" output_report.pdf
+python "C:\Users\PC\.gemini\config\skills\report-architect\scripts\slop_checker.py" output_report.docx
+python "C:\Users\PC\.gemini\config\skills\report-architect\scripts\pdf_exporter.py" output_report.docx output_report.pdf
+python "C:\Users\PC\.gemini\config\skills\report-architect\scripts\preview.py" output_report.pdf
 ```
 
 ---
@@ -79,6 +78,7 @@ python "<SKILL_DIR>/scripts/preview.py" output_report.pdf
 - Quy tắc khử văn AI Việt–Anh: [`references/humanizer-vn.md`](references/humanizer-vn.md)
 - Giọng văn `student` / `engineer` & mẫu `EXTEND.md`: [`references/voice-profiles.md`](references/voice-profiles.md)
 - Khung sườn mẫu Lab / Đồ án / Kỹ thuật: [`references/templates.md`](references/templates.md)
+- Nhập số liệu Excel/CSV (`openpyxl`), vẽ biểu đồ 300 DPI đơn sắc (`matplotlib`) và chuyển báo cáo sang Slide `.pptx` (`python-pptx`) khi được yêu cầu: [`references/data-and-slides.md`](references/data-and-slides.md)
 
 **Checklist kiểm chứng trước khi bàn giao:**
 1. Chạy `slop_checker.py` đạt `CLEAN` (`s1_count == 0`, không còn sáo ngữ AI hay lặp `"Hình: Hình"`).

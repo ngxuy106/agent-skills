@@ -1,18 +1,24 @@
 # Agent Skills Collection (`ngxuy106/agent-skills`)
 
-Bộ sưu tập 8 Agent Skills chuẩn cấu trúc `skills/<skill-name>/SKILL.md`, tương thích đa công cụ và đa mô hình AI (Google Antigravity, Gemini CLI, Claude Code, Cursor, OpenAI Codex, ChatGPT/Claude Projects).
+Bộ sưu tập 14 Agent Skills chuẩn cấu trúc `skills/<skill-name>/SKILL.md`, tương thích đa công cụ và đa mô hình AI (Google Antigravity, Gemini CLI, Claude Code, Cursor, OpenAI Codex, ChatGPT/Claude Projects).
 
 ## Danh sách Skills
 
 | Skill | Mô tả ngắn | Entry point |
 | :--- | :--- | :--- |
 | `academic-pdf-translator` | Dịch PDF học thuật / giáo trình Anh–Việt (nhánh DOCX Rebuilder + nhánh BabelDOC/pdf2zh), bảo toàn công thức, bảng, hình và từ điển song ngữ | [`skills/academic-pdf-translator/SKILL.md`](skills/academic-pdf-translator/SKILL.md) |
-| `embedded-firmware` | Quy trình kỹ thuật firmware nhúng STM32 / ESP32 (Review-First L0–L4, 8 bước, kiểm chứng & benchmark) | [`skills/embedded-firmware/SKILL.md`](skills/embedded-firmware/SKILL.md) |
+| `agent-relay` | Theo dõi tiến độ task, điều phối & đổi vai giữa Antigravity và OpenAI Codex qua `.agent-relay/BOARD.md` và CLI chống lặp | [`skills/agent-relay/SKILL.md`](skills/agent-relay/SKILL.md) |
+| `ai` | Điều phối song song Antigravity và Codex (`/ai`), tự ghi sổ hội thoại toàn cục và theo dõi trên giao diện 2 bảng | [`skills/ai/SKILL.md`](skills/ai/SKILL.md) |
+| `cad3d` | Thiết kế mô hình CAD 3D tham số bằng Python (`build123d`), kiểm định lưới kín khối và xuất `.stl`/`.step`, PNG 4 góc & HTML 3D viewer | [`skills/cad3d/SKILL.md`](skills/cad3d/SKILL.md) |
+| `embedded-firmware` | Quy trình kỹ thuật firmware nhúng STM32 / ESP32 v3.2 (Review-First L0–L4, Iron Laws, Selective Host TDD, Two-Stage Review, benchmark) | [`skills/embedded-firmware/SKILL.md`](skills/embedded-firmware/SKILL.md) |
+| `graphify` | Xây dựng và truy vấn bản đồ tri thức codebase (Knowledge Graph Tree-sitter AST) bằng `graphify`, xuất HTML tương tác & Obsidian | [`skills/graphify/SKILL.md`](skills/graphify/SKILL.md) |
 | `master-notion` | Thiết kế & quản trị Notion qua Notion MCP (Modular Dashboard, Formula 2.0, kiểm định hiển thị) | [`skills/master-notion/SKILL.md`](skills/master-notion/SKILL.md) |
 | `nlm-skill` | Tương tác & tự động hóa NotebookLM qua `nlm` CLI hoặc MCP (nạp nguồn, truy vấn, tạo report/quiz/mindmap) | [`skills/nlm-skill/SKILL.md`](skills/nlm-skill/SKILL.md) |
 | `report-architect` | Tạo báo cáo kỹ thuật / đồ án / Lab chuẩn Word (Times New Roman 14pt, lề A4 3-2-2-2 cm, mục lục, đánh số trang) và khử văn AI Việt–Anh | [`skills/report-architect/SKILL.md`](skills/report-architect/SKILL.md) |
 | `skilldev` | Tìm kiếm, thẩm định và đóng gói skill mới từ cộng đồng (`skilld.dev`, GitHub, Marketplace) | [`skills/skilldev/SKILL.md`](skills/skilldev/SKILL.md) |
 | `study` | Cố vấn học tập kỹ thuật đại học bám sát giáo trình NotebookLM, datasheet và barem chấm | [`skills/study/SKILL.md`](skills/study/SKILL.md) |
+| `ubuntu` | Tự động hóa giải bài tập và lập trình C chuẩn POSIX Linux trên máy ảo Ubuntu VirtualBox (Shared Folder) | [`skills/ubuntu/SKILL.md`](skills/ubuntu/SKILL.md) |
+| `uidesign` | Thiết kế, nâng cấp, tinh gọn và kiểm định giao diện web/dashboard (`frontend-design` + `impeccable` + nhánh mở rộng IoT/ESP32) | [`skills/uidesign/SKILL.md`](skills/uidesign/SKILL.md) |
 | `workflow-architect` | Thiết kế sơ đồ khối, luồng thuật toán và kiến trúc hệ thống bằng Mermaid hoặc xuất ảnh HD qua Python `diagrams` | [`skills/workflow-architect/SKILL.md`](skills/workflow-architect/SKILL.md) |
 
 ---

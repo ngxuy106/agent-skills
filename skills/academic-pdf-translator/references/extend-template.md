@@ -2,7 +2,7 @@
 
 Đặt file tên `EXTEND.md` vào một trong 2 vị trí (ưu tiên theo thứ tự):
 1. Theo dự án: `<thư_mục_dự_án>/.agents/academic-pdf-translator/EXTEND.md`
-2. Toàn cục: `~/.gemini/config/skills/academic-pdf-translator/EXTEND.md` (hoặc `<SKILL_DIR>/EXTEND.md`)
+2. Toàn cục: `C:\Users\PC\.gemini\config\skills\academic-pdf-translator\EXTEND.md`
 
 Tham số truyền qua CLI luôn ghi đè giá trị trong `EXTEND.md`.
 

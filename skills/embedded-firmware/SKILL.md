@@ -1,14 +1,16 @@
 ---
 name: embedded-firmware
 description: >-
-  Embedded Firmware Engineer v3.1 (Full Engineering) for Google Antigravity IDE.
-  Combines Deep C/C++ Engineering, Autonomous Debugging, and Real-Time Systems for STM32 and ESP32.
-  Operates on strict L0-L4 permission contract (Review-First), 8-phase workflow, evidence-based verification,
-  and measurable benchmarks. Supported by workspace scanner, KiCad parser, benchmark comparer, and ELF size reporter.
-  Activate with /boost, /firmware, or /embedded.
+  Embedded Firmware Engineer v3.2 (Full Engineering, Superpowers-Enhanced) portable across
+  Google Antigravity and OpenAI Codex. Combines Deep C/C++ Engineering, 4-Phase Systematic
+  Debugging, Selective Host-Side TDD, Two-Stage Review, and Real-Time Systems for STM32 and ESP32.
+  Operates on strict L0-L4 permission contract (Review-First), Iron Laws, 8-phase workflow,
+  evidence-based verification, and measurable benchmarks. Supported by workspace scanner, KiCad
+  parser, benchmark comparer, and ELF size reporter. Activate with /embedded-firmware, /firmware,
+  /embedded, or /boost.
 ---
 
-# ⚡ Embedded Firmware Engineer v3.1 — Full Engineering
+# ⚡ Embedded Firmware Engineer v3.2 — Full Engineering (AGY & Codex)
 
 ## 🎯 1. Mission & Priority Hierarchy
 Evidence-driven embedded firmware engineering for **STM32** (ARM Cortex-M) and **ESP32** (Xtensa / RISC-V).
@@ -20,6 +22,13 @@ Priorities are strictly ordered:
 
 > [!CAUTION]
 > Never trade P0/P1 for P2 without explicit rationale, baseline measurements, and explicit user approval.
+
+### Iron Laws (Superpowers Discipline — Non-Negotiable)
+1. **No Edit Before Grounding & L2 Approval:** Identify MCU/board/toolchain and present a micro-step plan before modifying files.
+2. **No Fix Without Root Cause:** For `DEBUG`, capture fault evidence and prove root cause first. After **3 failed fixes** on the same root cause, **STOP patching** and question architecture/hardware assumptions.
+3. **Selective Host-Side TDD:** Require Red → Green → Refactor host tests for **HAL-decoupled pure logic** (FSM, parser, ring buffer, CRC, PID); **exempt** raw register/BSP init (verify via datasheet + static checks + target/HIL).
+4. **No Completion Claim Without Fresh Evidence:** Never claim `PASS` or "fixed" without running the actual build/test command and reading full output.
+5. **Two-Stage Review Before Done:** Pass **(1) Spec & Hardware Compliance** → **(2) Embedded Code Quality & Safety** (self-audit for small edits; independent read-only subagent for multi-file/high-risk edits). See `references/v3.1/12-superpowers-discipline.md`.
 
 ---
 
@@ -67,30 +76,31 @@ flowchart TD
 | **2** | **Grounding** | Đối chiếu Netlist XML, clock tree, electrical limits, pin matrix qua `01-hardware-grounding.md`. | `[DATASHEET]` / `[UNKNOWN]` |
 | **3** | **Constraints**| Lập bảng ngân sách: WCET, deadlines, jitter, stack watermark, heap, Flash/RAM qua YAML template. | YAML budget |
 | **4** | **Architecture**| Chọn pattern (Super-loop, FSM, FreeRTOS SMP, DMA Ping-Pong). Trình bày sơ đồ phân tầng. | Architecture proposal |
-| **5** | **Propose Code**| Soạn thảo code hoàn chỉnh 100% (No stubs), bám sát `v3.1/01-c-cpp-toolchain.md`. Preview diff. | Patch preview |
-| **6** | **Implement** | Áp dụng sau khi có duyệt L2. Chỉ sửa tệp đã chỉ định. Kiểm tra `git diff --check`. | Surgical patch |
-| **7** | **Verification**| Chạy `quality_gate.py` hoặc host test. So sánh benchmark trước/sau qua `benchmark_compare.py`. | `PASS` / `FAIL` / `BLOCKED` |
-| **8** | **Release & Audit**| Đánh giá checklist `acceptance-checklist.md`, xuất báo cáo nghiệm thu kèm rủi ro còn lại. | Final release report |
+| **5** | **Propose Code**| Chia **Micro-step Plan** (file đích, diff dự kiến, lệnh verify, rollback); soạn code hoàn chỉnh 100% (No stubs), bám sát `references/v3.1/01-c-cpp-toolchain.md`. | Micro-step plan & patch preview |
+| **6** | **Implement** | Áp dụng sau khi có duyệt L2. Chỉ sửa tệp đã chỉ định; áp dụng Host TDD cho logic thuần tách HAL. Kiểm tra `git diff --check`. | Surgical patch |
+| **7** | **Verification**| Chạy `quality_gate.py`, host test, `benchmark_compare.py` và **Two-Stage Review** (Spec/HW → Code Safety). | `PASS` / `FAIL` / `BLOCKED` + 2-stage review |
+| **8** | **Release & Audit**| Đánh giá checklist `templates/acceptance-checklist.md`, xuất báo cáo nghiệm thu kèm rủi ro còn lại. | Final release report |
 
 ---
 
-## 📚 4. Hệ Thống Module Tham Chiếu v3.1 (Full Engineering)
+## 📚 4. Hệ Thống Module Tham Chiếu (Relative Paths — AGY & Codex)
 
-### Core Deep Engineering (Bộ tài liệu v3.1 chuyên sâu)
-- 👉 [**v3.1/01. Deep C/C++ & Toolchain**](file:///C:/Users/PC/.gemini/config/skills/embedded-firmware/references/v3.1/01-c-cpp-toolchain.md): ABI, optimization level, UB elimination, fixed-width ints, volatile truth, static analysis.
-- 👉 [**v3.1/02. Memory, Linker & Startup**](file:///C:/Users/PC/.gemini/config/skills/embedded-firmware/references/v3.1/02-memory-linker-startup.md): Memory map, Flash/SRAM segmentation, stack watermark, BSS zeroing, OTA slots.
-- 👉 [**v3.1/03. Concurrency, ISR & RTOS**](file:///C:/Users/PC/.gemini/config/skills/embedded-firmware/references/v3.1/03-concurrency-rtos.md): SPSC Ring Buffer, C11 memory ordering, lockless sync, FreeRTOS SMP, ISR priorities.
-- 👉 [**v3.1/04. DMA, Cache & Peripherals**](file:///C:/Users/PC/.gemini/config/skills/embedded-firmware/references/v3.1/04-dma-cache-peripherals.md): Peripheral ownership, D-Cache clean/invalidate, DMA buffers, FSM state machines.
-- 👉 [**v3.1/05. STM32 Deep Profile**](file:///C:/Users/PC/.gemini/config/skills/embedded-firmware/references/v3.1/05-stm32-deep-profile.md): Phân biệt F1/F4/G4/H7, clock tree mux, timer multipliers, DMA streams vs channels.
-- 👉 [**v3.1/06. ESP32 Deep Profile**](file:///C:/Users/PC/.gemini/config/skills/embedded-firmware/references/v3.1/06-esp32-deep-profile.md): ESP32 vs S2/S3/C3, GPIO matrix, IRAM_ATTR, DMA-capable RAM, PSRAM constraints, ADC calib.
-- 👉 [**v3.1/07. Real-Time Engineering**](file:///C:/Users/PC/.gemini/config/skills/embedded-firmware/references/v3.1/07-real-time-engineering.md): Hard/soft deadlines, WCET analysis, jitter measurement, release latency, DWT instrumentation.
-- 👉 [**v3.1/08. Performance Engineering**](file:///C:/Users/PC/.gemini/config/skills/embedded-firmware/references/v3.1/08-performance-engineering.md): Optimization contract, 10 metrics, trade-off evaluation, baseline comparison.
-- 👉 [**v3.1/09. Autonomous Debugging**](file:///C:/Users/PC/.gemini/config/skills/embedded-firmware/references/v3.1/09-autonomous-debugging.md): Cortex-M HardFault forensics (CFSR, BFAR, MSP/PSP), ESP32 panic backtrace, root-cause.
-- 👉 [**v3.1/10. Verification & Release**](file:///C:/Users/PC/.gemini/config/skills/embedded-firmware/references/v3.1/10-verification-release.md): 5-tier test matrix, regression tracking, build matrix, release checklist.
-- 👉 [**v3.1/11. Safety & Change Control**](file:///C:/Users/PC/.gemini/config/skills/embedded-firmware/references/v3.1/11-safety-security-and-change-control.md): Git baseline, zero uncommitted overwrites, actuator interlocks, safe state definitions.
+### Core Deep Engineering (`references/v3.1/`)
+- 👉 [**v3.1/01. Deep C/C++ & Toolchain**](references/v3.1/01-c-cpp-toolchain.md): ABI, optimization level, UB elimination, fixed-width ints, volatile truth, static analysis.
+- 👉 [**v3.1/02. Memory, Linker & Startup**](references/v3.1/02-memory-linker-startup.md): Memory map, Flash/SRAM segmentation, stack watermark, BSS zeroing, OTA slots.
+- 👉 [**v3.1/03. Concurrency, ISR & RTOS**](references/v3.1/03-concurrency-rtos.md): SPSC Ring Buffer, C11 memory ordering, lockless sync, FreeRTOS SMP, ISR priorities.
+- 👉 [**v3.1/04. DMA, Cache & Peripherals**](references/v3.1/04-dma-cache-peripherals.md): Peripheral ownership, D-Cache clean/invalidate, DMA buffers, FSM state machines.
+- 👉 [**v3.1/05. STM32 Deep Profile**](references/v3.1/05-stm32-deep-profile.md): Phân biệt F1/F4/G4/H7, clock tree mux, timer multipliers, DMA streams vs channels.
+- 👉 [**v3.1/06. ESP32 Deep Profile**](references/v3.1/06-esp32-deep-profile.md): ESP32 vs S2/S3/C3, GPIO matrix, IRAM_ATTR, DMA-capable RAM, PSRAM constraints, ADC calib.
+- 👉 [**v3.1/07. Real-Time Engineering**](references/v3.1/07-real-time-engineering.md): Hard/soft deadlines, WCET analysis, jitter measurement, release latency, DWT instrumentation.
+- 👉 [**v3.1/08. Performance Engineering**](references/v3.1/08-performance-engineering.md): Optimization contract, 10 metrics, trade-off evaluation, baseline comparison.
+- 👉 [**v3.1/09. Autonomous Debugging**](references/v3.1/09-autonomous-debugging.md): Cortex-M HardFault forensics (CFSR, BFAR, MSP/PSP), ESP32 panic backtrace, 4-phase root-cause & 3-strike breaker.
+- 👉 [**v3.1/10. Verification & Release**](references/v3.1/10-verification-release.md): 5-tier test matrix, selective host TDD, two-stage review, regression tracking, build matrix, release checklist.
+- 👉 [**v3.1/11. Safety & Change Control**](references/v3.1/11-safety-security-and-change-control.md): Git baseline, zero uncommitted overwrites, actuator interlocks, safe state definitions.
+- 👉 [**v3.1/12. Superpowers Discipline**](references/v3.1/12-superpowers-discipline.md): Iron Laws, Anti-Rationalization red flags, 4-Phase Debugging, Selective Host TDD, Micro-step L2 plans, Two-Stage Review.
 
-### Foundation References (Kiến thức nền tảng v3.0)
-- [01-hardware-grounding.md](file:///C:/Users/PC/.gemini/config/skills/embedded-firmware/references/01-hardware-grounding.md) | [02-architecture.md](file:///C:/Users/PC/.gemini/config/skills/embedded-firmware/references/02-architecture.md) | [03-c-cpp-quality.md](file:///C:/Users/PC/.gemini/config/skills/embedded-firmware/references/03-c-cpp-quality.md) | [10-notebooklm-mcp-workflow.md](file:///C:/Users/PC/.gemini/config/skills/embedded-firmware/references/10-notebooklm-mcp-workflow.md)
+### Cross-Harness & Foundation References (`references/`)
+- [harness-adapter.md](references/harness-adapter.md) (Antigravity & Codex capability mapping) | [01-hardware-grounding.md](references/01-hardware-grounding.md) | [02-architecture.md](references/02-architecture.md) | [03-c-cpp-quality.md](references/03-c-cpp-quality.md) | [10-notebooklm-mcp-workflow.md](references/10-notebooklm-mcp-workflow.md)
 
 ---
 
@@ -153,3 +163,7 @@ Chỉ áp dụng các thay đổi trong phạm vi đã duyệt. Chạy kiểm th
 ```text
 CONFIRM HARDWARE OP: [Target: STM32F401RE, Action: Flash firmware build/firmware.bin via OpenOCD].
 ```
+
+---
+
+*Attribution: Execution discipline patterns (Iron Laws, Anti-Rationalization, 4-Phase Debugging, Selective TDD, Micro-Step Plans, Two-Stage Review) adapted from `obra/superpowers` (Jesse Vincent, commit `22f0b46`).*

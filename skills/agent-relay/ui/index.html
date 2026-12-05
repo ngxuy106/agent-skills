@@ -1,0 +1,510 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>/AI Live · Antigravity ⇄ Codex</title>
+<style>
+:root{
+  --bg:#0a0f13;--panel:#121a20;--panel2:#0d1419;--line:#24323c;--text:#edf5f8;--mute:#8fa3af;
+  --agy:#38bdf8;--agy-bg:#0b2433;--cdx:#4ade80;--cdx-bg:#0c271a;--warn:#fbbf24;--err:#f87171;
+  font:13px/1.45 "Segoe UI",system-ui,sans-serif;color:var(--text);background:var(--bg);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden}
+.shell{display:grid;grid-template-columns:245px 1fr;height:100vh}
+
+/* Sidebar: /AI Conversations */
+.side{background:var(--panel2);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.side-head{padding:11px 12px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px}
+.logo{width:28px;height:28px;border-radius:7px;display:grid;place-items:center;font:900 15px monospace;
+  background:linear-gradient(135deg,var(--agy),var(--cdx));color:#071920;flex:none}
+.side-head h1{margin:0;font-size:14.5px;letter-spacing:-.2px}
+.side-tools{padding:8px 10px;border-bottom:1px solid var(--line);display:flex;gap:6px;align-items:center}
+.conv-list{flex:1;overflow:auto;padding:8px;display:grid;gap:6px;align-content:start}
+.conv-item{text-align:left;width:100%;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 9px;cursor:pointer;color:var(--text);display:grid;gap:3px}
+.conv-item:hover{border-color:#445c6b}
+.conv-item.active{border-color:var(--agy);background:#122531}
+.conv-title{font-weight:650;font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.conv-meta{font-size:11px;color:var(--mute);display:flex;justify-content:space-between;gap:6px}
+
+/* Main right area */
+.main{display:flex;flex-direction:column;min-width:0;min-height:0;padding:10px 12px;gap:9px}
+.topbar{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.title-wrap{min-width:0;flex:1}
+.title-wrap h2{margin:0;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.small{font-size:11.5px;color:var(--mute)}
+.mono,pre{font:12px/1.45 Consolas,"Cascadia Code","Courier New",monospace}
+pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+
+button,input,select{font:inherit;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:5px 8px;min-width:0}
+button{cursor:pointer;background:#1c2730;font-weight:600;white-space:nowrap}
+button:hover:enabled{border-color:#536e7e}
+button:disabled,fieldset:disabled button{opacity:.45;cursor:not-allowed}
+.btn-agy{background:var(--agy);color:#06202e;border-color:transparent}
+.btn-cdx{background:var(--cdx);color:#062312;border-color:transparent}
+.btn-warn{background:#382a10;border-color:#78571a;color:#fde68a}
+.btn-err{background:#3d1719;border-color:#842d31;color:#fecaca}
+fieldset{border:0;margin:0;padding:0;min-width:0}
+
+.pill{display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border-radius:99px;font-size:11.5px;border:1px solid var(--line);background:var(--panel2);white-space:nowrap}
+.pill.orch{background:#2d240f;border-color:#8a6a1d;color:#fde68a;font-weight:700}
+.pill.work{background:#18242b;border-color:#354d5b;color:#cbd5e1}
+.pill.live{background:#301518;border-color:#b91c1c;color:#fecaca;font-weight:700}
+.dot{width:8px;height:8px;border-radius:50%;background:#64748b;display:inline-block;flex:none}
+.dot.agy{background:var(--agy)}.dot.cdx{background:var(--cdx)}.dot.bad{background:var(--err)}
+
+/* 2 Side-by-Side Panes */
+.split{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pane{background:var(--panel);border:1px solid var(--line);border-radius:11px;display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden}
+.pane.agy{border-top:3px solid var(--agy)}
+.pane.cdx{border-top:3px solid var(--cdx)}
+
+.pane-top{padding:9px 11px;border-bottom:1px solid var(--line);display:grid;gap:7px;background:#10171d}
+.pane-head{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.pane-head h3{margin:0;font-size:15px}
+.pane.agy .pane-head h3{color:var(--agy)}
+.pane.cdx .pane-head h3{color:var(--cdx)}
+.push{margin-left:auto}
+
+.stats{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 10px;font-size:11.5px;min-width:0}
+.stat{min-width:0}
+.stat span{color:var(--mute);display:block;font-size:10.5px}
+.stat strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+
+.quotas{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding-top:5px;border-top:1px dashed #223039}
+.qbox{display:grid;gap:2px}
+.qrow{display:flex;justify-content:space-between;font-size:11px;color:var(--mute)}
+progress{width:100%;height:6px;border:0;border-radius:99px;background:#1e293b;accent-color:var(--cdx)}
+progress.warn{accent-color:var(--warn)}
+
+/* Activity Stream inside each pane */
+.stream{flex:1;min-height:0;overflow:auto;padding:10px;display:grid;gap:8px;align-content:start}
+.card{background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:8px 10px;display:grid;gap:5px}
+.card.from-user{border-left:3px solid var(--warn);background:#171915}
+.card.handoff{border-left:3px solid var(--agy)}
+.card.reply-cdx{border-left:3px solid var(--cdx)}
+.card.reply-agy{border-left:3px solid var(--agy)}
+.card.swap{border-left:3px solid #a78bfa;background:#161522}
+.card-head{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:11px;color:var(--mute)}
+.badge{padding:1px 6px;border-radius:5px;background:#1b262f;color:#d6e4ec;font-weight:600}
+.card pre{color:#dce8ee;max-height:220px;overflow:auto}
+
+.livebox{background:#070c10;border:1px solid #2b4a42;border-radius:8px;padding:8px;display:grid;gap:4px}
+.livebox pre{max-height:150px;overflow:auto;color:#a7f3d0;font-size:11.5px}
+
+/* Compact Quick Send Footer */
+.foot{padding:8px 10px;border-top:1px solid var(--line);background:#0f161b;display:grid;gap:6px}
+.foot-row{display:flex;gap:6px;align-items:center}
+.foot-row select{font-size:11.5px;padding:4px 6px}
+.foot-row input[type=text]{flex:1;font-size:12.5px}
+
+.notice{position:fixed;bottom:14px;right:16px;background:#17322c;border:1px solid #3d836b;padding:8px 14px;border-radius:8px;z-index:20}
+.notice.err{background:#3c191b;border-color:#a83b41}
+[hidden]{display:none!important}
+
+@media(max-width:980px){
+  html,body{overflow:auto;height:auto}
+  .shell{grid-template-columns:1fr;height:auto}
+  .split{grid-template-columns:1fr}
+  .stream{max-height:420px}
+}
+</style>
+</head>
+<body>
+<div class="shell">
+  <!-- LEFT SIDEBAR: ONLY /AI CONVERSATIONS -->
+  <aside class="side">
+    <div class="side-head">
+      <div class="logo" aria-hidden="true">⇄</div>
+      <div>
+        <h1>Hội thoại /AI</h1>
+        <div class="small">Chỉ hiện phiên có 2 AI</div>
+      </div>
+    </div>
+    <div class="side-tools">
+      <label class="small" style="display:flex;align-items:center;gap:5px;flex:1;cursor:pointer">
+        <input type="checkbox" id="chkAutoFollow" checked>Tự theo phiên mới nhất
+      </label>
+      <button id="btnNewConv" title="Mở nhanh 1 cuộc hội thoại /AI mới">+ Mới</button>
+    </div>
+    <div id="convList" class="conv-list"></div>
+  </aside>
+
+  <!-- RIGHT MAIN: TOPBAR + 2 SIDE-BY-SIDE AGENT PANES -->
+  <section class="main">
+    <header class="topbar">
+      <div class="title-wrap">
+        <h2 id="convTitle">Chưa có cuộc hội thoại /AI nào</h2>
+        <div id="convMeta" class="small mono">Gõ /AI trong Antigravity App hoặc Codex App để bắt đầu</div>
+      </div>
+      <span id="liveBanner" class="pill live" hidden></span>
+      <button id="btnCancel" class="btn-err" hidden>✕ Hủy</button>
+      <button id="btnSwap" class="btn-warn" disabled>⇄ Đổi vai</button>
+      <button id="btnRefresh" title="Cập nhật Model & Hạn mức mới nhất">↻ Quota</button>
+      <span id="syncText" class="small">Đang kết nối…</span>
+    </header>
+
+    <div class="split">
+      <!-- LEFT PANE: ANTIGRAVITY -->
+      <article class="pane agy">
+        <div class="pane-top">
+          <div class="pane-head">
+            <span id="agyDot" class="dot"></span>
+            <h3>Antigravity</h3>
+            <span id="agyRole" class="pill">—</span>
+            <span id="agyState" class="pill push">Sẵn sàng</span>
+          </div>
+          <div class="stats">
+            <div class="stat"><span>Phiên bản CLI</span><strong id="agyVer" class="mono">—</strong></div>
+            <div class="stat"><span>Model đang làm việc</span><strong id="agyModel" class="mono">—</strong></div>
+            <div class="stat"><span>Trong hội thoại này</span><strong id="agyUsage" class="mono">0 lượt · 0 tok</strong></div>
+            <div class="stat"><span>Hạn mức Google</span><strong id="agyQuota" class="mono">Xem /usage trong agy</strong></div>
+          </div>
+        </div>
+
+        <div id="agyStream" class="stream"></div>
+
+        <form id="agyForm" class="foot">
+          <fieldset id="agyFs" disabled style="display:grid;gap:6px">
+            <div class="foot-row">
+              <select id="agyMode" aria-label="Chế độ Antigravity"><option value="review">Chỉ đọc</option><option value="work">Sửa file</option></select>
+              <select id="agyModelSel" aria-label="Chọn model Antigravity" style="flex:1"><option value="">Model mặc định (auto)</option></select>
+              <select id="agyEffort" aria-label="Effort Antigravity"><option value="low">Low</option><option value="medium" selected>Med</option><option value="high">High</option></select>
+            </div>
+            <div class="foot-row">
+              <input type="text" id="agyInput" placeholder="Gửi yêu cầu trực tiếp tới Antigravity…" required>
+              <button type="submit" class="btn-agy">Gửi ↗</button>
+            </div>
+          </fieldset>
+        </form>
+      </article>
+
+      <!-- RIGHT PANE: CODEX -->
+      <article class="pane cdx">
+        <div class="pane-top">
+          <div class="pane-head">
+            <span id="cdxDot" class="dot"></span>
+            <h3>Codex</h3>
+            <span id="cdxRole" class="pill">—</span>
+            <span id="cdxState" class="pill push">Sẵn sàng</span>
+          </div>
+          <div class="stats">
+            <div class="stat"><span>Phiên bản CLI &amp; Gói</span><strong id="cdxVer" class="mono">—</strong></div>
+            <div class="stat"><span>Model &amp; Effort</span><strong id="cdxModel" class="mono">—</strong></div>
+            <div class="stat"><span>Trong hội thoại này</span><strong id="cdxUsage" class="mono">0 lượt · 0 tok</strong></div>
+            <div class="stat"><span>Token phiên rollout</span><strong id="cdxSessTok" class="mono">—</strong></div>
+          </div>
+          <div class="quotas">
+            <div class="qbox">
+              <div class="qrow"><span>Hạn mức 5 giờ</span><span id="cdxQ5Txt" class="mono">—</span></div>
+              <progress id="cdxQ5Bar" value="0" max="100"></progress>
+            </div>
+            <div class="qbox">
+              <div class="qrow"><span>Hạn mức 7 ngày</span><span id="cdxQ7Txt" class="mono">—</span></div>
+              <progress id="cdxQ7Bar" value="0" max="100"></progress>
+            </div>
+          </div>
+        </div>
+
+        <div id="cdxStream" class="stream"></div>
+
+        <form id="cdxForm" class="foot">
+          <fieldset id="cdxFs" disabled style="display:grid;gap:6px">
+            <div class="foot-row">
+              <select id="cdxMode" aria-label="Chế độ Codex"><option value="review">Chỉ đọc</option><option value="work">Sửa file</option></select>
+              <select id="cdxEffort" aria-label="Effort Codex"><option value="low" selected>Low (tiết kiệm)</option><option value="medium">Med</option><option value="high">High</option></select>
+              <label class="small" style="display:flex;align-items:center;gap:4px;margin-left:auto"><input type="checkbox" id="cdxDiff">Kèm git diff</label>
+            </div>
+            <div class="foot-row">
+              <input type="text" id="cdxInput" placeholder="Gửi yêu cầu trực tiếp tới Codex…" required>
+              <button type="submit" class="btn-cdx">Gửi ↗</button>
+            </div>
+          </fieldset>
+        </form>
+      </article>
+    </div>
+  </section>
+</div>
+
+<div id="notice" class="notice" hidden></div>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const put = (id, t) => { $(id).textContent = t; };
+const mk = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
+const fmtN = n => (n == null || n === '') ? '—' : Number(n).toLocaleString('vi-VN');
+
+let selectedId = '', currentData = null, convs = [], busy = false, polling = false, rev = 0;
+let keys = {list:'', agy:'', cdx:''}, toastTimer = null;
+
+function toast(msg, err = false) {
+  clearTimeout(toastTimer);
+  put('notice', msg);
+  $('notice').className = 'notice' + (err ? ' err' : '');
+  $('notice').hidden = false;
+  toastTimer = setTimeout(() => { $('notice').hidden = true; }, 4000);
+}
+
+async function api(path, {query, body} = {}) {
+  const url = '/api/' + path + (query ? '?' + new URLSearchParams(query) : '');
+  const res = await fetch(url, body ? {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)} : {});
+  const data = await res.json();
+  if (!res.ok || data.ok === false) throw new Error(data.error || data.stderr || data.message || 'Lỗi thao tác');
+  return data;
+}
+
+function renderDoctor(d) {
+  const ag = d.antigravity || {}, cx = d.codex || {};
+  $('agyDot').className = 'dot ' + (ag.ok ? 'agy' : 'bad');
+  put('agyVer', ag.ok ? ('agy ' + (ag.version || '?')) : 'Chưa cài');
+  put('agyModel', ag.model || 'default (auto)');
+  put('agyQuota', 'Xem /usage trong agy');
+  $('agyQuota').title = ag.quota_note || 'Xem /usage trong agy';
+  const sel = $('agyModelSel');
+  if (Array.isArray(ag.models) && ag.models.length && sel.options.length <= 1) {
+    for (const m of ag.models) sel.add(new Option(m.label, m.id));
+  }
+
+  $('cdxDot').className = 'dot ' + (cx.ok ? 'cdx' : 'bad');
+  put('cdxVer', cx.ok ? ((cx.version || 'codex') + (cx.plan_type ? ' · ' + cx.plan_type.toUpperCase() : '')) : 'Chưa tìm thấy');
+  put('cdxModel', (cx.model || 'default') + (cx.effort ? ' · ' + cx.effort : ''));
+  const st = cx.session_tokens;
+  put('cdxSessTok', st && st.total_tokens != null ? (fmtN(st.total_tokens) + ' tok') : '—');
+  if (cx.quota_5h && cx.quota_5h.used_percent != null) {
+    put('cdxQ5Txt', cx.quota_5h.used_percent + '% · reset ' + (cx.quota_5h.resets_at || '—'));
+    $('cdxQ5Bar').value = Math.min(100, Number(cx.quota_5h.used_percent) || 0);
+    $('cdxQ5Bar').className = Number(cx.quota_5h.used_percent) >= 80 ? 'warn' : '';
+  }
+  if (cx.quota_7d && cx.quota_7d.used_percent != null) {
+    put('cdxQ7Txt', cx.quota_7d.used_percent + '% · reset ' + (cx.quota_7d.resets_at || '—'));
+    $('cdxQ7Bar').value = Math.min(100, Number(cx.quota_7d.used_percent) || 0);
+  }
+}
+
+function renderConvList(list) {
+  convs = list;
+  const k = JSON.stringify(list) + '|' + selectedId;
+  if (keys.list === k) return;
+  keys.list = k;
+  if (!list.length) {
+    $('convList').replaceChildren(mk('p', 'Chưa có cuộc hội thoại /AI nào.', 'small'));
+    return;
+  }
+  const nodes = list.map(c => {
+    const b = mk('button', null, 'conv-item' + (c.id === selectedId ? ' active' : ''));
+    const dirName = (c.cwd || '').split(/[\\/]/).filter(Boolean).pop() || '';
+    const meta = mk('div', null, 'conv-meta');
+    meta.append(mk('span', (c.running ? '● ' : '') + (c.updated_at || '').slice(11, 16) + (dirName ? ' · ' + dirName : '')), mk('span', c.event_count + ' mục'));
+    b.append(mk('div', c.title, 'conv-title'), meta);
+    b.onclick = () => { $('chkAutoFollow').checked = false; selectConv(c.id); };
+    return b;
+  });
+  $('convList').replaceChildren(...nodes);
+}
+
+function makeCard(ev, side) {
+  let cls = 'card';
+  let title = '';
+  if (ev.kind === 'user_prompt') { cls += ' from-user'; title = 'Bạn (/AI) yêu cầu'; }
+  else if (ev.kind === 'swap') { cls += ' swap'; title = 'Đổi vai'; }
+  else if (ev.kind === 'handoff') {
+    cls += ' handoff';
+    title = ev.agent === side
+      ? (side === 'antigravity' ? 'Gửi yêu cầu ──▶ Codex' : 'Gửi yêu cầu ──▶ Antigravity')
+      : (ev.agent === 'antigravity' ? 'Nhận yêu cầu từ Antigravity' : (ev.agent === 'codex' ? 'Nhận yêu cầu từ Codex' : 'Nhận yêu cầu từ Bạn'));
+  } else if (ev.kind === 'reply') {
+    cls += ev.agent === 'codex' ? ' reply-cdx' : ' reply-agy';
+    title = ev.agent === 'codex' ? 'Codex trả lời' : 'Antigravity trả lời';
+  } else {
+    cls += ev.agent === 'codex' ? ' reply-cdx' : ' reply-agy';
+    title = (ev.kind === 'result' ? 'Kết quả' : 'Đang thực hiện');
+  }
+
+  const card = mk('div', null, cls);
+  const head = mk('div', null, 'card-head');
+  head.append(mk('span', (ev.ts || '').slice(11, 19), 'mono'), mk('span', title, 'badge'));
+  if (ev.mode) head.append(mk('span', ev.mode, 'pill'));
+  if (ev.model) head.append(mk('span', ev.model, 'pill mono'));
+  if (ev.duration_s) head.append(mk('span', ev.duration_s + 's', 'pill mono'));
+  if (ev.tokens && ev.tokens.total) head.append(mk('span', fmtN(ev.tokens.total) + ' tok', 'pill mono'));
+  card.append(head, mk('pre', ev.text || ''));
+  return card;
+}
+
+function renderPaneStream(side, events, isRunningHere, liveLog) {
+  const mine = events.filter(ev =>
+    ev.kind === 'user_prompt' || ev.kind === 'swap' || ev.agent === side || ev.to === side
+  );
+  const k = JSON.stringify(mine) + '|' + isRunningHere + '|' + (isRunningHere ? liveLog : '');
+  const keyName = side === 'antigravity' ? 'agy' : 'cdx';
+  if (keys[keyName] === k) return;
+  keys[keyName] = k;
+
+  const box = $(side === 'antigravity' ? 'agyStream' : 'cdxStream');
+  const nodes = mine.map(ev => makeCard(ev, side));
+  if (isRunningHere) {
+    const lb = mk('div', null, 'livebox');
+    lb.append(mk('div', '● Đang xử lý trực tiếp (Live Stream)…', 'small'), mk('pre', liveLog || 'Đang chờ phản hồi…'));
+    nodes.push(lb);
+  }
+  if (!nodes.length) {
+    nodes.push(mk('p', 'Chưa có hoạt động nào của bên này trong cuộc hội thoại.', 'small'));
+  }
+  box.replaceChildren(...nodes);
+  box.scrollTop = box.scrollHeight;
+}
+
+function renderConversation(data) {
+  currentData = data;
+  const c = data.conversation, j = data.job || {};
+  if (!data.exists || !c) {
+    put('convTitle', 'Chưa có cuộc hội thoại /AI nào');
+    put('convMeta', 'Gõ /AI trong Antigravity App hoặc Codex App (hoặc bấm "+ Mới")');
+    $('btnSwap').disabled = true;
+    $('agyFs').disabled = true;
+    $('cdxFs').disabled = true;
+    return;
+  }
+  selectedId = c.id;
+  put('convTitle', c.title);
+  put('convMeta', c.id + '  ·  ' + (c.cwd || '') + '  ·  Cập nhật ' + (c.updated_at || ''));
+
+  const ar = c.active_run || {};
+  const runningThis = Boolean((j.running && j.conv_id === c.id) || ar.running);
+  const runAgent = (j.running && j.conv_id === c.id) ? j.agent : (ar.running ? ar.agent : '');
+
+  for (const ag of ['antigravity', 'codex']) {
+    const pre = ag === 'antigravity' ? 'agy' : 'cdx';
+    const isOrch = c.orchestrator === ag;
+    const rp = $(pre + 'Role');
+    rp.textContent = isOrch ? '★ NHẠC TRƯỞNG' : '⚙ NGƯỜI LÀM';
+    rp.className = 'pill ' + (isOrch ? 'orch' : 'work');
+
+    const sp = $(pre + 'State');
+    if (runningThis && runAgent === ag) {
+      sp.textContent = '● ĐANG LÀM ' + (j.running ? (j.elapsed_s + 's') : '');
+      sp.className = 'pill live push';
+    } else {
+      sp.textContent = 'Sẵn sàng';
+      sp.className = 'pill push';
+    }
+  }
+
+  const uAg = c.usage?.antigravity || {}, uCx = c.usage?.codex || {};
+  put('agyUsage', (uAg.calls || 0) + ' lượt · ' + fmtN(uAg.total_tokens || 0) + ' tok');
+  if (uAg.last_model) put('agyModel', uAg.last_model);
+  put('cdxUsage', (uCx.calls || 0) + ' lượt · ' + fmtN(uCx.total_tokens || 0) + ' tok');
+
+  if (runningThis) {
+    put('liveBanner', '● ' + (runAgent === 'codex' ? 'Codex' : 'Antigravity') + ' đang xử lý' + (j.running ? ' (' + j.elapsed_s + 's)' : ''));
+    $('liveBanner').hidden = false;
+  } else {
+    $('liveBanner').hidden = true;
+  }
+  const canCancel = Boolean(j.running && j.conv_id === c.id);
+  $('btnCancel').hidden = !canCancel;
+  $('btnSwap').disabled = busy || runningThis;
+  $('agyFs').disabled = busy || runningThis;
+  $('cdxFs').disabled = busy || runningThis;
+
+  renderPaneStream('antigravity', c.events || [], runningThis && runAgent === 'antigravity', data.live_log || '');
+  renderPaneStream('codex', c.events || [], runningThis && runAgent === 'codex', data.live_log || '');
+  put('syncText', 'Đồng bộ ' + new Date().toLocaleTimeString('vi-VN'));
+}
+
+async function selectConv(id) {
+  const token = ++rev;
+  try {
+    const d = await api('conversation', {query: {id: id || 'current'}});
+    if (token !== rev) return;
+    renderConversation(d);
+    renderConvList(convs);
+  } catch (e) { toast(e.message, true); }
+}
+
+async function poll() {
+  if (busy || polling) return;
+  polling = true;
+  const token = rev;
+  try {
+    const cl = await api('conversations');
+    if (token !== rev) return;
+    if ($('chkAutoFollow').checked && cl.current_id) selectedId = cl.current_id;
+    else if (!selectedId && cl.current_id) selectedId = cl.current_id;
+    renderConvList(cl.conversations || []);
+    if (selectedId) {
+      const d = await api('conversation', {query: {id: selectedId}});
+      if (token === rev) renderConversation(d);
+    }
+  } catch { put('syncText', 'Mất kết nối'); }
+  finally { polling = false; }
+}
+
+async function refreshDoctor(force = false) {
+  try { renderDoctor(await api('doctor', {query: force ? {force: '1'} : undefined})); }
+  catch (e) { toast(e.message, true); }
+}
+
+$('btnRefresh').onclick = () => refreshDoctor(true);
+$('btnSwap').onclick = async () => {
+  if (!selectedId || busy) return;
+  busy = true;
+  try {
+    const r = await api('swap', {body: {conv_id: selectedId}});
+    if (r.data) renderConversation(r.data);
+    toast('Đã đổi vai Nhạc trưởng ⇄ Người làm');
+  } catch (e) { toast(e.message, true); }
+  finally { busy = false; }
+};
+$('btnCancel').onclick = async () => {
+  try { await api('cancel', {body: {conv_id: selectedId}}); toast('Đã hủy lượt đang chạy'); }
+  catch (e) { toast(e.message, true); }
+};
+$('btnNewConv').onclick = async () => {
+  const title = prompt('Tên ngắn cho cuộc hội thoại /AI mới:');
+  if (!title || !title.trim()) return;
+  const cwd = prompt('Thư mục dự án:', currentData?.conversation?.cwd || 'C:\\New folder\\github');
+  if (!cwd) return;
+  try {
+    const r = await api('conversation/new', {body: {title: title.trim(), cwd: cwd.trim(), orchestrator: 'antigravity'}});
+    selectedId = r.conv_id;
+    if (r.data) renderConversation(r.data);
+    poll();
+    toast('Đã mở hội thoại /AI mới');
+  } catch (e) { toast(e.message, true); }
+};
+
+$('agyForm').onsubmit = async e => {
+  e.preventDefault();
+  const txt = $('agyInput').value.trim();
+  if (!txt || !selectedId) return;
+  try {
+    await api('ask', {body: {conv_id: selectedId, from: 'codex', to: 'antigravity', mode: $('agyMode').value, model: $('agyModelSel').value, effort: $('agyEffort').value, prompt: txt}});
+    $('agyInput').value = '';
+    toast('Đã gửi cho Antigravity');
+    poll();
+  } catch (e2) { toast(e2.message, true); }
+};
+
+$('cdxForm').onsubmit = async e => {
+  e.preventDefault();
+  const txt = $('cdxInput').value.trim();
+  if (!txt || !selectedId) return;
+  try {
+    await api('ask', {body: {conv_id: selectedId, from: 'antigravity', to: 'codex', mode: $('cdxMode').value, effort: $('cdxEffort').value, diff: $('cdxDiff').checked, prompt: txt}});
+    $('cdxInput').value = '';
+    toast('Đã gửi cho Codex');
+    poll();
+  } catch (e2) { toast(e2.message, true); }
+};
+
+refreshDoctor(false);
+poll();
+setInterval(poll, 1800);
+setInterval(() => refreshDoctor(false), 30000);
+</script>
+</body>
+</html>
