@@ -23,6 +23,16 @@ Bộ sưu tập 14 Agent Skills chuẩn cấu trúc `skills/<skill-name>/SKILL.m
 
 ---
 
+## Quy tắc chung (`rules/`)
+
+| Tệp | Mô tả | Đường dẫn |
+| :--- | :--- | :--- |
+| `GEMINI.md` | Global Agent Rules v2.1 (ưu tiên, giao tiếp, code, kiểm chứng, ranh giới an toàn) | [`rules/GEMINI.md`](rules/GEMINI.md) |
+| `embedded-firmware-v31-review.md` | Quy tắc review-first cho firmware nhúng | [`rules/embedded-firmware-v31-review.md`](rules/embedded-firmware-v31-review.md) |
+| `repo-and-tool-hygiene.md` | Quy tắc quản trị repo GitHub & đóng gói tool | [`rules/repo-and-tool-hygiene.md`](rules/repo-and-tool-hygiene.md) |
+
+---
+
 ## Cài đặt cho các công cụ & mô hình khác nhau
 
 ### 1. Cài nhanh bằng Vercel Skills CLI (đa nền tảng)

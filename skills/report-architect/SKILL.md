@@ -1,86 +1,33 @@
 ---
 name: report-architect
 description: >-
-  Chuyên gia thiết kế báo cáo kỹ thuật, đồ án, báo cáo Lab và tài liệu chuyên môn định dạng
-  Word (.docx) + PDF vector với giọng văn tự nhiên giống con người (khử văn AI Việt–Anh).
-  Tự động dựng trang bìa, mục lục TOC, đánh số trang, bảng biểu, khối code, sơ đồ và kiểm định
-  chất lượng văn phong lẫn bố cục. Kích hoạt khi viết/sửa báo cáo hoặc gọi /report-architect.
+  Soạn, biên tập và định dạng báo cáo lab, đồ án và báo cáo kỹ thuật bằng tiếng Việt hoặc tiếng Anh.
+  Dùng khi người dùng cần dàn ý, chỉnh bản thảo, tạo báo cáo Word DOCX hoặc xuất PDF để nộp.
 ---
 
-# Report Architect v2.0 — Báo Cáo Chuẩn Mực & Giọng Văn Người Thật
+# Report Architect
 
-Kết hợp dựng tài liệu Word/PDF học thuật (`Heading` styles, Mục lục tự động, Header/Footer số trang, bảng biểu, khối code) với quy trình biên tập **Anti-AI Slop** kế thừa từ `blader/humanizer` (MIT) và `daleseo/korean-skills` (MIT).
+## Chuẩn bị nội dung
 
----
+1. Đọc đề bài, barem, mẫu trình bày và tài liệu người dùng gửi. Ưu tiên yêu cầu của môn học hoặc cơ quan. Với bản thảo có sẵn, giữ bố cục và nội dung ngoài phạm vi chỉnh sửa.
+2. Xác định định dạng bàn giao. Mặc định dùng DOCX cho yêu cầu làm file báo cáo. Nếu người dùng yêu cầu dàn ý hoặc muốn soạn ngay trong chat, trả đúng phần đó. Chỉ xuất PDF khi được yêu cầu, biểu mẫu nộp bài yêu cầu hoặc cần bản render tạm để kiểm tra bố cục.
+3. Chọn khung phù hợp từ [mẫu báo cáo](references/templates.md). Dùng giọng `student` cho lab và đồ án, `engineer` cho báo cáo kỹ thuật. Xem [hồ sơ giọng văn](references/voice-profiles.md) và áp dụng `EXTEND.md` nếu người dùng có cấu hình.
+4. Dùng số liệu, hình, mã và nguồn đã được cung cấp. Đánh dấu cụ thể dữ liệu thiết yếu còn thiếu, chẳng hạn `[Chờ bổ sung giá trị đo ở lần thử 2]`. Phân biệt kết quả thực nghiệm, kết quả mô phỏng và giá trị dự kiến. Tiếp tục viết phần có căn cứ khi còn thiếu dữ liệu.
+5. Biên tập theo [hướng dẫn tiếng Việt và tiếng Anh](references/humanizer-vn.md). Giữ thuật ngữ, số đo, đơn vị, công thức, mã và trích dẫn. Đối chiếu mỗi kết luận với kết quả tương ứng.
 
-## Quy Trình 4 Bước Thực Thi
+## Dựng Word
 
-```mermaid
-flowchart TD
-    classDef in fill:#1e293b,stroke:#38bdf8,stroke-width:2px,color:#f1f5f9;
-    classDef proc fill:#332a15,stroke:#f59e0b,stroke-width:2px,color:#fef3c7;
-    classDef dec fill:#3b181e,stroke:#f43f5e,stroke-width:2px,color:#ffe4e6;
-    classDef out fill:#143324,stroke:#10b981,stroke-width:2px,color:#d1fae5;
+- Khi có mẫu Word, chỉnh trên mẫu và giữ kiểu đoạn, bìa, lề, mục lục và đánh số hiện có. Với tài liệu mới, dùng [`ReportBuilder`](scripts/docx_builder.py) với `python-docx` hoặc công cụ Word có sẵn trong phiên.
+- Mặc định A4, lề trái 3 cm, ba lề còn lại 2 cm, Times New Roman 14 pt, giãn dòng 1.3. Dùng Heading 1–3 của Word, bảng và chú thích thật. Thêm bìa, số trang và mục lục khi mẫu yêu cầu hoặc độ dài báo cáo cần.
+- Sau khi lưu, mở lại DOCX bằng trình đọc tài liệu. Kiểm tra phần bắt buộc theo đề, thứ tự tiêu đề, bảng, chú thích, hình và tài liệu tham khảo. Rà số liệu và các chỗ còn thiếu. Có thể dùng `python scripts/slop_checker.py <bao-cao.docx>` từ thư mục skill để tìm các đoạn cần đọc lại. Kết quả bộ dò là gợi ý biên tập.
+- Nếu có trình render, xem các trang đại diện có bảng, hình, công thức và ngắt trang. Nếu thiếu trình render, hoàn tất kiểm tra cấu trúc DOCX rồi nói rõ phần bố cục chưa được xác nhận trực quan. Mục lục tự động có thể cần **Update Field** trong Word nếu trường chưa được cập nhật.
 
-    A["1. Yêu cầu + Số liệu thô<br>+ Chọn Voice (student/engineer)"]:::in --> B["2. Dựng khung & Viết nội dung<br>Grounding rõ, thiếu số ghi [ ]"]:::proc
-    B --> C["3. Biên tập Humanizer Việt–Anh<br>references/humanizer-vn.md + slop_checker.py"]:::dec
-    C --> D["4. Sinh DOCX (Word Styles, TOC, Code)<br>scripts/docx_builder.py"]:::proc
-    D --> E["5. Xuất PDF + Ảnh kiểm tra<br>pdf_exporter.py + preview.py"]:::out
-```
+## Xuất PDF khi cần
 
----
+- Dùng [`pdf_exporter.py`](scripts/pdf_exporter.py) với Word hoặc LibreOffice, hoặc dùng trình xuất PDF có sẵn. Với script, chạy `python scripts/pdf_exporter.py <bao-cao.docx> <bao-cao.pdf>` từ thư mục skill.
+- Mở PDF, kiểm tra số trang, chữ tiếng Việt, hình/bảng, ngắt trang và mục lục. Có thể dùng [`preview.py`](scripts/preview.py) để tạo ảnh xem trước. Nếu thiếu trình xuất, bàn giao DOCX đã kiểm tra cùng thông tin PDF còn thiếu.
+- Bàn giao đúng định dạng yêu cầu và liệt kê ngắn những dữ liệu còn chờ người dùng bổ sung.
 
-## 1. Nguyên Tắc & Chuẩn Trình Bày Mặc Định
+## Dữ liệu Excel, Biểu đồ & Slide khi cần
 
-1. **Chuẩn hình thức trường học / doanh nghiệp (không màu mè):**
-   - **Font & Cỡ chữ:** `Times New Roman`, cỡ chữ nội dung `14 pt`, giãn dòng `1.3`, căn đều hai bên (`Justify`).
-   - **Khổ giấy & Căn lề A4:** Trái `3.0 cm` (chừa đóng gáy) — Phải `2.0 cm` — Trên `2.0 cm` — Dưới `2.0 cm`.
-   - **Tông màu in ấn nghiêm túc:** Chữ đen thuần (`#000000`), tiêu đề đen đậm (`Heading 1: 16pt`, `Heading 2: 14pt`, `Heading 3: 14pt đậm nghiêng`), bảng kẻ viền xám mỏng với nền tiêu đề xám nhạt (`#EAEAEA`), hộp ghi chú/khối code nền xám nhẹ tiết kiệm mực in.
-2. **Giọng văn người thật (Zero AI-Slop):** Trước khi xuất `.docx`, **bắt buộc** áp dụng [`references/humanizer-vn.md`](references/humanizer-vn.md) cùng hồ sơ giọng văn trong [`references/voice-profiles.md`](references/voice-profiles.md) (`student` mặc định cho Lab/đồ án; `engineer` cho báo cáo kỹ thuật/trade-offs; ưu tiên đọc `EXTEND.md` nếu có).
-3. **Không bịa dữ liệu (Ready-to-Fill Skeleton):** Số liệu, ảnh đo, log chưa có thực tế phải để placeholder `[ ]` hoặc `[VALUE]`. Bảo toàn 100% số liệu thật, code, công thức và trích dẫn khi biên tập lại câu chữ.
-4. **Cấu trúc Word học thuật chuẩn & Song song DOCX + PDF:** Dùng `Heading 1/2/3` chuẩn của Word cho Mục lục tự động (`add_toc`), đánh số trang Header/Footer (`enable_header_footer`), xuất cả `.docx` (chỉnh sửa) và `.pdf` (in/nộp).
-
----
-
-## 2. Bộ Công Cụ Scripts
-
-### A. Tạo báo cáo DOCX chuẩn v2.1 ([`scripts/docx_builder.py`](scripts/docx_builder.py))
-```python
-import sys
-sys.path.insert(0, r"C:\Users\PC\.gemini\config\skills\report-architect\scripts")
-from docx_builder import ReportBuilder
-
-builder = ReportBuilder()  # Mặc định: Times New Roman 14pt, A4 lề 3-2-2-2 cm, đơn sắc
-builder.enable_header_footer(header_text="Báo cáo Kỹ thuật - [Tên đề tài]", show_page_numbers=True)
-builder.add_cover_page(title="TÊN BÁO CÁO", subtitle="Phụ đề", author="[Tác giả]", org="[Trường / Công ty]", date="11/2026")
-builder.add_toc("MỤC LỤC")
-
-builder.add_heading_1("1. TỔNG QUAN & KẾT QUẢ CHÍNH")
-builder.add_paragraph("Đoạn văn tự nhiên, đi thẳng vào vấn đề và số liệu đo được...")
-builder.add_code_block("HAL_UART_Transmit(&huart1, buf, len, 100);", caption="Đoạn mã 1.1: Truyền UART")
-builder.add_table(["Thông số", "Giá trị", "Đơn vị"], [["Độ trễ", "1.8", "ms"]], caption="Bảng 1.1: Kết quả đo")
-builder.add_callout("Nhận xét kỹ thuật ngắn gọn.", "LƯU Ý ĐO ĐẠC")
-builder.add_references(["STMicroelectronics, RM0008 Reference Manual."])
-builder.save("output_report.docx")
-```
-
-### B. Kiểm tra mùi AI, Xuất PDF & Render Ảnh Kiểm Tra
-```powershell
-python "C:\Users\PC\.gemini\config\skills\report-architect\scripts\slop_checker.py" output_report.docx
-python "C:\Users\PC\.gemini\config\skills\report-architect\scripts\pdf_exporter.py" output_report.docx output_report.pdf
-python "C:\Users\PC\.gemini\config\skills\report-architect\scripts\preview.py" output_report.pdf
-```
-
----
-
-## 3. Tài Liệu Tham Chiếu & Kiểm Chứng Bắt Buộc
-
-- Quy tắc khử văn AI Việt–Anh: [`references/humanizer-vn.md`](references/humanizer-vn.md)
-- Giọng văn `student` / `engineer` & mẫu `EXTEND.md`: [`references/voice-profiles.md`](references/voice-profiles.md)
-- Khung sườn mẫu Lab / Đồ án / Kỹ thuật: [`references/templates.md`](references/templates.md)
-- Nhập số liệu Excel/CSV (`openpyxl`), vẽ biểu đồ 300 DPI đơn sắc (`matplotlib`) và chuyển báo cáo sang Slide `.pptx` (`python-pptx`) khi được yêu cầu: [`references/data-and-slides.md`](references/data-and-slides.md)
-
-**Checklist kiểm chứng trước khi bàn giao:**
-1. Chạy `slop_checker.py` đạt `CLEAN` (`s1_count == 0`, không còn sáo ngữ AI hay lặp `"Hình: Hình"`).
-2. Xuất PDF thành công (`pdf_exporter.py`), kiểm tra số trang và mục lục đã cập nhật.
-3. Chạy `preview.py` và mở 2–3 ảnh trang đại diện bằng `read_file` để xác nhận không lệch bảng, không rớt tiêu đề cuối trang, không có trang trắng thừa.
+- Khi báo cáo cần đọc bảng số liệu từ `.xlsx`/`.csv` (`openpyxl`), vẽ biểu đồ số liệu học thuật 300 DPI đơn sắc (`matplotlib`) để chèn qua `builder.add_image(...)`, hoặc chuyển báo cáo sang slide `.pptx` (`python-pptx`), đọc và làm theo [`references/data-and-slides.md`](references/data-and-slides.md).
