@@ -1,0 +1,8 @@
+# Làm việc khi không có GUI KiCad
+
+KiCad 9/10 IPC API chủ yếu phục vụ PCB Editor; không giả định nó cập nhật board từ schematic. `kicad-cli` chạy ERC/DRC/xuất file, không có lệnh Update PCB from Schematic. Xem tài liệu IPC hiện hành: https://dev-docs.kicad.org/en/apis-and-binding/ipc-api/for-addon-developers/index.html.
+
+1. **Ưu tiên:** nếu người dùng có thể mở KiCad, chuẩn bị schematic và footprint rồi hướng dẫn họ chạy Tools → Update PCB from Schematic (`F8`), lưu project. Sau đó tự chạy DRC `--schematic-parity` và kiểm diff.
+2. **Tự động hóa có giới hạn:** `kiutils` có thể đọc/ghi S-expression; `pcbnew` Python và `kipy`/IPC API có thể giúp chỉnh board khi đúng phiên bản. `skidl` có thể sinh schematic/netlist theo luồng riêng. Kiểm phiên bản và khả năng thực tế trước khi chọn; các công cụ này không mặc nhiên thay thế F8 hoặc bảo toàn mọi liên kết KiCad.
+3. Nếu phải tạo board từ dữ liệu schematic bằng code, làm trên bản sao, ánh xạ rõ symbol UUID/reference → footprint và pin number → pad/net; giữ các footprint đã được đặt/route. Xuất dữ liệu để đối chiếu bằng `kicad-cli sch export netlist --format kicadxml --output sch.xml board.kicad_sch` và `kicad-cli pcb export ipcd356 --output pcb.ipc board.kicad_pcb`; so từng `(reference, pin/pad number, net)` sau khi chuẩn hóa tên net và loại trừ thành phần không lên board. Đây là kiểm bổ sung, không thay DRC `--schematic-parity`. Nếu chưa có parser so khớp được kiểm thử hoặc parity chưa đạt, dừng ở bản nháp và báo phần cần người thao tác trong editor.
+4. Không cài package hoặc chạy MCP cộng đồng chỉ vì tên gợi ý; xem API, giấy phép, quyền ghi file và thử trên bản sao. Với project đang mở trong GUI, tránh sửa cùng file từ một tiến trình khác.

@@ -1,6 +1,6 @@
 # Agent Skills Collection (`ngxuy106/agent-skills`)
 
-Bộ sưu tập 14 Agent Skills chuẩn cấu trúc `skills/<skill-name>/SKILL.md`, tương thích đa công cụ và đa mô hình AI (Google Antigravity, Gemini CLI, Claude Code, Cursor, OpenAI Codex, ChatGPT/Claude Projects).
+Bộ sưu tập 15 Agent Skills chuẩn cấu trúc `skills/<skill-name>/SKILL.md`, tương thích đa công cụ và đa mô hình AI (Google Antigravity, Gemini CLI, Claude Code, Cursor, OpenAI Codex, ChatGPT/Claude Projects).
 
 ## Danh sách Skills
 
@@ -12,6 +12,7 @@ Bộ sưu tập 14 Agent Skills chuẩn cấu trúc `skills/<skill-name>/SKILL.m
 | `cad3d` | Thiết kế mô hình CAD 3D tham số bằng Python (`build123d`), kiểm định lưới kín khối và xuất `.stl`/`.step`, PNG 4 góc & HTML 3D viewer | [`skills/cad3d/SKILL.md`](skills/cad3d/SKILL.md) |
 | `embedded-firmware` | Quy trình kỹ thuật firmware nhúng STM32 / ESP32 v3.2 (Review-First L0–L4, Iron Laws, Selective Host TDD, Two-Stage Review, benchmark) | [`skills/embedded-firmware/SKILL.md`](skills/embedded-firmware/SKILL.md) |
 | `graphify` | Xây dựng và truy vấn bản đồ tri thức codebase (Knowledge Graph Tree-sitter AST) bằng `graphify`, xuất HTML tương tác & Obsidian | [`skills/graphify/SKILL.md`](skills/graphify/SKILL.md) |
+| `kicad-pcb` | Thiết kế, sửa và review KiCad schematic & PCB layout từ ERC/DRC đến BOM, Gerber kèm script thu thập evidence | [`skills/kicad-pcb/SKILL.md`](skills/kicad-pcb/SKILL.md) |
 | `master-notion` | Thiết kế & quản trị Notion qua Notion MCP (Modular Dashboard, Formula 2.0, kiểm định hiển thị) | [`skills/master-notion/SKILL.md`](skills/master-notion/SKILL.md) |
 | `nlm-skill` | Tương tác & tự động hóa NotebookLM qua `nlm` CLI hoặc MCP (nạp nguồn, truy vấn, tạo report/quiz/mindmap) | [`skills/nlm-skill/SKILL.md`](skills/nlm-skill/SKILL.md) |
 | `report-architect` | Tạo báo cáo kỹ thuật / đồ án / Lab chuẩn Word (Times New Roman 14pt, lề A4 3-2-2-2 cm, mục lục, đánh số trang) và khử văn AI Việt–Anh | [`skills/report-architect/SKILL.md`](skills/report-architect/SKILL.md) |
