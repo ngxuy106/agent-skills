@@ -24,14 +24,25 @@ from .config import (
 _TRACKING_PARAMS = {"fbclid", "gclid", "mc_cid", "mc_eid", "ref", "source"}
 _NON_ALNUM_KEEP_DOT = re.compile(r"[^a-z0-9.\s]+")
 _MULTI_WS = re.compile(r"\s+")
-_AGGREGATOR_IDS = {"hn_top", "lobsters", "cnx_software", "arxiv_cs_ar"}
+_AGGREGATOR_IDS = {"hn_top", "lobsters", "cnx_software", "arxiv_cs_ar", "nvidia_news",
+                   "nvidia_dev", "hf_blog", "hackaday", "electronics_lab", "ieee_spectrum",
+                   "lwn", "adafruit_blog", "linuxgizmos"}
+_BROAD = {"hn_top", "lobsters", "lwn", "hackaday", "adafruit_blog", "ieee_spectrum", "cnx_software"}
+_TOPIC = re.compile(
+    r"\b(?:pcb|kicad|altium|eda|schematic|impedance|soldering|gerber|firmware|esp32\w*|stm32\w*|"
+    r"microcontrollers?|mcu|arduino|zephyr|freertos|rtos|embedded|raspberry pi|fpga|risc-v|"
+    r"ai|llms?|gpu|npu|tinyml|inference|neural|machine learning|semiconductors?|soc|"
+    r"transformers?|quantization|openai|gemini|claude|cuda|pytorch)\b", re.I
+)
+_VENDOR = {"nvidia_news", "nvidia_dev", "openai_news", "google_ai_blog", "st_blog",
+           "espressif_dev", "arduino", "siemens_eda", "altium", "aws_iot"}
 
 
 def atomic_write_json(path: Path, data: Any) -> None:
     """Write JSON UTF-8 atomically using a temp file and os.replace."""
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp_path = path.with_name(f"{path.name}.tmp.{os.getpid()}")
-    tmp_path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    tmp_path.write_bytes(json.dumps(data, ensure_ascii=False, indent=2).encode("utf-8"))
     os.replace(tmp_path, path)
 
 
@@ -79,11 +90,31 @@ def infer_domain(item: dict[str, Any]) -> str:
     default_domain = item.get("domain", "ai_core")
     if item.get("source_id") not in _AGGREGATOR_IDS:
         return default_domain
-    haystack = f"{item.get('title', '')} {item.get('summary', '')}".lower()
+    title = item.get("title", "").lower()
+    summary = item.get("summary", "").lower()
+    if re.search(r"\b(pcb|pcbs|kicad|altium|gerber|signal integrity|power integrity)\b", title):
+        return "pcb_hw"
+    if re.search(r"\b(edge ai|tinyml|on-device|jetson|npu|esp-dl|cmsis-nn)\b", title):
+        return "edge_ai"
+    if re.search(r"\b(esp32|stm32|raspberry pi|arduino|firmware|rtos|zephyr|microcontroller)", title):
+        return "embedded_mcu"
+    if item.get("source_id") in {"hf_blog", "nvidia_dev"}:
+        default_domain = "ai_core"
     best_domain = default_domain
     best_hits = 0
     for domain_id, meta in DOMAINS.items():
-        hits = sum(1 for kw in meta["keywords"] if kw in haystack)
+        if domain_id == "pcb_hw" and not re.search(
+            r"\b(pcbs?|kicad|altium|gerber|schematic|eda|stackup|impedance|circuit|soldering|decoupling|emi|emc)\b",
+            title + " " + summary,
+        ):
+            continue
+        hits = 0
+        for kw in meta["keywords"]:
+            # Avoid matching BLE in "available", SPI in "inspire" or EMI in "semiconductor".
+            pattern = re.escape(kw)
+            if len(kw) <= 4 and kw.isalpha():
+                pattern = r"(?<![a-z])" + pattern + r"(?![a-z])"
+            hits += 3 if re.search(pattern, title) else int(bool(re.search(pattern, summary)))
         if hits > best_hits:
             best_hits = hits
             best_domain = domain_id
@@ -104,14 +135,26 @@ def _compute_score(item: dict[str, Any], now_utc: datetime) -> tuple[float, dict
     tier_bonus = 18.0 if item.get("tier") == "primary" else 6.0
     cross_source = round(min(24.0, (item.get("cross_source_count", 1) - 1) * 12.0), 2)
     community = round(min(15.0, float(item.get("community_score", 0)) / 25.0), 2)
-    edge_boost = 12.0 if item.get("domain") == "edge_ai" else 0.0
-    total = round(recency + tier_bonus + cross_source + community + edge_boost, 2)
+    focus_bonus = {"pcb_hw": 10, "embedded_mcu": 10, "edge_ai": 8, "ai_core": 5}.get(item["domain"], 0)
+    if item["domain"] == "pcb_hw" and re.search(
+        r"pcb|kicad|altium|schematic|signal integrity|power integrity|stackup|gerber|circuit design",
+        item["title"], re.I
+    ):
+        focus_bonus += 10
+    if item["domain"] == "embedded_mcu" and re.search(
+        r"firmware|zephyr|freertos|esp-idf|stm32|esp32|microcontroller|embedded linux|rtos",
+        item["title"], re.I
+    ):
+        focus_bonus += 10
+    if item.get("source_id") in _VENDOR | {"kicad_blog", "gh_kicad"}:
+        focus_bonus += 8
+    total = round(recency + tier_bonus + cross_source + community + focus_bonus, 2)
     return total, {
         "recency": recency,
         "tier_bonus": tier_bonus,
         "cross_source": cross_source,
         "community": community,
-        "edge_ai_boost": edge_boost,
+        "focus_bonus": focus_bonus,
     }
 
 
@@ -158,44 +201,43 @@ def _select_with_quotas(candidates: list[dict[str, Any]]) -> list[dict[str, Any]
             seen_ids.add(item["id"])
             source_counts[sid] = source_counts.get(sid, 0) + 1
 
-    if len(selected) < MAX_TOTAL_CANDIDATES:
-        remaining = [c for c in candidates if c["id"] not in seen_ids]
-        remaining.sort(key=lambda x: x["score"], reverse=True)
-        selected.extend(remaining[: MAX_TOTAL_CANDIDATES - len(selected)])
-
     selected.sort(key=lambda x: (DOMAINS.get(x["domain"], {}).get("priority", 9), -x["score"]))
     return selected[:MAX_TOTAL_CANDIDATES]
 
 
 def _enforce_byte_cap(payload: dict[str, Any]) -> dict[str, Any]:
-    encoded = json.dumps(payload, ensure_ascii=False, indent=2).encode("utf-8")
-    if len(encoded) <= MAX_PAYLOAD_BYTES:
-        payload["funnel"]["payload_bytes"] = len(encoded)
+    def fits() -> bool:
+        funnel = payload["funnel"]
+        funnel["final_candidates"] = len(payload["items"])
+        while True:
+            size = len(json.dumps(payload, ensure_ascii=False, indent=2).encode("utf-8"))
+            if size == funnel["payload_bytes"]:
+                return size <= MAX_PAYLOAD_BYTES
+            funnel["payload_bytes"] = size
+
+    if fits():
         return payload
     for limit in (280, 180, 100):
         for item in payload["items"]:
             if len(item["summary"]) > limit:
                 item["summary"] = item["summary"][: limit - 1].rstrip() + "…"
-        encoded = json.dumps(payload, ensure_ascii=False, indent=2).encode("utf-8")
-        if len(encoded) <= MAX_PAYLOAD_BYTES:
-            payload["funnel"]["payload_bytes"] = len(encoded)
+        if fits():
             return payload
-    while len(payload["items"]) > 10:
+    while payload["items"]:
         counts: dict[str, int] = {}
         for it in payload["items"]:
             d = it.get("domain", "")
             counts[d] = counts.get(d, 0) + 1
-        max_count = max(counts.values())
+        # Preserve editorial proportions when the byte limit forces trimming.
+        pressure = {d: n / DOMAINS.get(d, {}).get("quota", 1) for d, n in counts.items()}
+        max_count = max(pressure.values())
         drop_idx = max(
-            (i for i, it in enumerate(payload["items"]) if counts.get(it.get("domain", ""), 0) == max_count),
+            (i for i, it in enumerate(payload["items"]) if pressure[it["domain"]] == max_count),
             key=lambda i: (-payload["items"][i].get("score", 0.0), i),
         )
         payload["items"].pop(drop_idx)
-        encoded = json.dumps(payload, ensure_ascii=False, indent=2).encode("utf-8")
-        if len(encoded) <= MAX_PAYLOAD_BYTES:
+        if fits():
             break
-    payload["funnel"]["final_candidates"] = len(payload["items"])
-    payload["funnel"]["payload_bytes"] = len(encoded)
     return payload
 
 
@@ -214,6 +256,13 @@ def build_candidates(
 
     recent_items: list[dict[str, Any]] = []
     for raw in raw_items:
+        title = raw.get("title", "")
+        if raw.get("source_id") in _BROAD and not _TOPIC.search(title + " " + raw.get("summary", "")[:85]):
+            continue
+        if raw.get("source_id") == "adafruit_blog" and not _TOPIC.search(title):
+            continue
+        if raw.get("source_id") == "gh_executorch" and title.startswith("ciflow/"):
+            continue
         canon = canonicalize_url(raw.get("url", ""))
         if not canon:
             continue

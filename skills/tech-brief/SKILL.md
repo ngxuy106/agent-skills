@@ -19,6 +19,14 @@ Quy trình 4 bước biến dữ liệu thô đã lọc từ `scripts/tech_brief
 
 Khi thiết kế hoặc điều chỉnh HTML, dùng skill `uidesign` nếu có, ưu tiên bản Gemini tại `~/.gemini/config/skills/uidesign/SKILL.md` và mẫu Bản tin nhanh. Giữ mẫu HTML chạy độc lập khi máy chưa cài skill thiết kế. Chọn xu thế để đọc tóm tắt, chọn chuyên mục để lọc dòng tin. Số thứ tự theo thứ tự biên tập, không phải điểm xếp hạng. Kiểm tra tiêu đề dài, chuyển kỳ, đọc nhanh và giao diện hẹp sau khi đổi template. Khi cập nhật tin thường ngày chỉ cần render bằng mẫu hiện có.
 
+## Trọng tâm biên tập
+
+- Khi đủ nguồn, hướng tới 15 bài gồm 3 về thiết kế mạch và PCB, 2 về MCU, 2 về Embedded, 3 về Edge AI, 3 về AI và 2 về bán dẫn hoặc công nghệ mới. MCU và Embedded cùng dùng `embedded_mcu`, phân biệt qua tags `mcu` và `embedded`. Thiếu tin tốt thì chuyển chỗ cho nhóm khác và nêu khoảng trống. Không lặp sự kiện để đủ số lượng.
+- Ưu tiên PCB có sơ đồ, thiết kế nguồn, layout, trở kháng, EMC, DFM, KiCad và Altium. MCU tập trung ngoại vi, ESP32, STM32 và chip mới. Embedded chú trọng firmware, RTOS, driver, embedded Linux và debug. Edge AI cần căn cứ triển khai trên thiết bị, bộ nhớ, độ trễ hoặc năng lượng. Không coi mọi suy luận GPU là Edge AI.
+- Trong tổng số bài, chọn 1–3 tin hãng có tác động rõ nếu có. Ví dụ chip, SDK, mô hình, công cụ EDA hoặc thay đổi hệ sinh thái từ ST, Espressif, Siemens, NVIDIA, Google, OpenAI, AWS. Ưu tiên nhiều hãng. Thêm tag `tin-hang` để lọc trong HTML. Tin hãng vẫn thuộc chuyên mục kỹ thuật tương ứng.
+- Khi có bằng chứng, đưa một xu thế tăng trưởng vào phần nổi bật. Nêu các tín hiệu cụ thể, thời gian và lý do quan trọng với dự án thực tế. Chỉ dùng `high` khi ít nhất hai nguồn độc lập cùng xác nhận. Bài đăng lại và thông cáo cùng hãng chỉ tính là một nguồn. Điểm ưu tiên và tên hãng không chứng minh mức độ phổ biến. Không kết luận tăng trưởng theo thời gian nếu thiếu dữ liệu đối chiếu.
+- Đối chiếu chuyên mục bằng tiêu đề và tóm tắt trước khi chọn. Bỏ bài quảng cáo, tin ngoài ngành, bản CI tự động và gộp bài cùng sự kiện. Khi nguồn lỗi hoặc tóm tắt thiếu, nói rõ giới hạn, không tự thêm số liệu.
+
 ## Quy trình thực hiện
 
 ### Bước 1: Thu thập & Lọc ứng viên mới
@@ -33,7 +41,7 @@ Kiểm tra nhanh dòng tóm tắt đầu ra (`ok / 304 / failed`, số ứng vi�
 
 ### Bước 3: Biên tập bản tin tiếng Việt (`brief_YYYY-MM-DD.json`)
 Tổng hợp từ `raw_candidates.json` thành file `.workspace/tech_brief/brief_YYYY-MM-DD.json` chuẩn `schema_version: 1`:
-- **`meta_trends` (3–5 xu thế):** Rút ra các dịch chuyển kỹ thuật nổi bật xuyên suốt nhiều nguồn (ưu tiên nhóm `edge_ai`), dùng `domains` hợp lệ (`edge_ai`, `ai_core`, `embedded_mcu`, `pcb_hw`, `silicon_tech`) và `signal_level` (`high` | `medium` | `emerging`).
+- **`meta_trends` (3–5 xu thế):** Rút ra các dịch chuyển kỹ thuật nổi bật xuyên suốt nhiều nguồn (ưu tiên tác động tới thiết kế mạch, MCU, firmware, AI và Edge AI), dùng `domains` hợp lệ (`edge_ai`, `ai_core`, `embedded_mcu`, `pcb_hw`, `silicon_tech`) và `signal_level` (`high` | `medium` | `emerging`).
 - **`items` (12–18 mục giá trị nhất):**
   - Giữ **nguyên văn** `id`, `url` (và `discussion_url`, `image_url` nếu có) từ `raw_candidates.json`.
   - Chọn `domain` chính xác nhất cho từng bài (`edge_ai`, `ai_core`, `embedded_mcu`, `pcb_hw`, `silicon_tech`).

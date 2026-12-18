@@ -14,12 +14,33 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from tech_brief import SCHEMA_VERSION
 from tech_brief.config import MAX_PAYLOAD_BYTES, MAX_SUMMARY_CHARS
 from tech_brief.fetcher import parse_hf_papers, parse_hn_algolia, parse_rss_or_atom
-from tech_brief.processor import build_candidates, canonicalize_url, normalize_title_key
+from tech_brief.processor import atomic_write_json, infer_domain, build_candidates, canonicalize_url, normalize_title_key
 from tech_brief.renderer import export_obsidian_markdown, render_html
 from tech_brief.validator import save_validated_brief, validate_brief
 
 
 class TechBriefTests(unittest.TestCase):
+    def test_engineering_domains(self):
+        for title, domain in [
+            ("KiCad PCB layout for ESP32", "pcb_hw"),
+            ("TinyML on STM32", "edge_ai"),
+            ("Firmware for Raspberry Pi", "embedded_mcu"),
+            ("Available semiconductor devices", "silicon_tech"),
+        ]:
+            self.assertEqual(infer_domain({"source_id": "hn_top", "title": title, "domain": "ai_core"}), domain)
+
+    def test_reject_off_topic_and_measure_disk_bytes(self):
+        now = datetime.now(timezone.utc)
+        raw = [dict(source_id="adafruit_blog", source="Adafruit", tier="primary", domain="pcb_hw",
+                    title=t, published_at=now.isoformat(), url=f"https://example.org/{i}", summary="Điện tử")
+               for i, t in enumerate(["PyCon ticket sale", "PCB design"])]
+        payload, _, _ = build_candidates(raw, [], {}, now_utc=now)
+        self.assertEqual([x["title"] for x in payload["items"]], ["PCB design"])
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp) / "candidates.json"
+            atomic_write_json(target, payload)
+            self.assertEqual(target.stat().st_size, payload["funnel"]["payload_bytes"])
+
     def test_canonicalize_url_strips_tracking_and_rejects_javascript(self) -> None:
         self.assertEqual(
             canonicalize_url("https://Example.COM/post/?utm_source=hn&id=42&fbclid=abc#top"),
@@ -247,6 +268,43 @@ class TechBriefTests(unittest.TestCase):
             md_path.write_text("# My manual note\nDo not overwrite", encoding="utf-8")
             with self.assertRaises(RuntimeError):
                 export_obsidian_markdown(brief, obsidian_dir=obs_dir, data_dir=tmp_dir)
+
+    def test_per_source_cap_enforced_even_when_below_total_quota(self) -> None:
+        now = datetime(2026, 12, 18, 12, 0, tzinfo=timezone.utc)
+        raw = []
+        for i in range(10):
+            raw.append({
+                "title": f"llama.cpp build b1340{i}",
+                "url": f"https://github.com/ggml-org/llama.cpp/releases/tag/b1340{i}",
+                "discussion_url": "",
+                "source_id": "gh_llamacpp",
+                "source": "llama.cpp Releases",
+                "domain": "edge_ai",
+                "tier": "primary",
+                "published_at": (now - timedelta(minutes=i * 15)).isoformat(),
+                "summary": "Build notes.",
+                "community_score": 0,
+            })
+        for i in range(6):
+            raw.append({
+                "title": f"HN AI Thread {i}",
+                "url": f"https://example.com/hn/{i}",
+                "discussion_url": f"https://news.ycombinator.com/item?id={i}",
+                "source_id": "hn_top",
+                "source": "Hacker News",
+                "domain": "ai_core",
+                "tier": "community",
+                "published_at": (now - timedelta(hours=i)).isoformat(),
+                "summary": "Discussion.",
+                "community_score": 200,
+            })
+
+        cands, _, _ = build_candidates(raw, [], {}, now_utc=now)
+        by_src = {}
+        for it in cands["items"]:
+            by_src[it["source_id"]] = by_src.get(it["source_id"], 0) + 1
+        self.assertEqual(by_src.get("gh_llamacpp", 0), 1)
+        self.assertEqual(by_src.get("hn_top", 0), 3)
 
 
 if __name__ == "__main__":

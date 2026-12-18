@@ -2,7 +2,7 @@
 
 ## Overview
 Zero-cost, portable local aggregator, anti-hallucination validator, static self-contained HTML editorial reader, and structured Obsidian vault exporter for daily engineering news across 5 domains:
-1. **Edge AI & TinyML / NPU** (`edge_ai`, priority)
+1. **Edge AI & TinyML / NPU** (`edge_ai`)
 2. **AI & Foundation Models** (`ai_core`)
 3. **MCUs & Embedded Systems** (`embedded_mcu`)
 4. **PCB Design & Hardware** (`pcb_hw`)
@@ -14,7 +14,7 @@ Built with **pure Python 3.12 standard library only** (zero `pip` dependencies, 
 - `SKILL.md`: Portable 4-step workflow for AI coding agents (Antigravity, Claude Code, Codex, Cursor, Gemini CLI).
 - `scripts/tech_brief.py`: CLI entrypoint (`fetch`, `validate`, `render`, `open`).
 - `scripts/tech_brief/`:
-  - `config.py`: `DOMAINS`, 42 curated open `SOURCES`, per-source anti-spam cap (`MAX_ITEMS_PER_SOURCE = 3`), env-configurable `DATA_DIR` (`TECH_BRIEF_DATA_DIR`) and `DEFAULT_OBSIDIAN_DIR` (`TECH_BRIEF_OBSIDIAN_DIR`).
+  - `config.py`: `DOMAINS`, 48 curated open `SOURCES`, per-source anti-spam cap (`MAX_ITEMS_PER_SOURCE = 3`), env-configurable `DATA_DIR` (`TECH_BRIEF_DATA_DIR`) and `DEFAULT_OBSIDIAN_DIR` (`TECH_BRIEF_OBSIDIAN_DIR`).
   - `fetcher.py`: Per-host queued parallel fetcher with `ETag`/`Last-Modified` cache, RSS/Atom/HN Algolia/HF Daily Papers parsers, and RSS thumbnail extraction.
   - `processor.py`: URL canonicalization, version-preserving title deduplication, domain keyword refinement, per-domain quota selection, 25 KB payload cap, and 14-day `seen_index.json`.
   - `validator.py`: Strict schema + verbatim URL anti-hallucination validator + same-day `revision` auto-increment.

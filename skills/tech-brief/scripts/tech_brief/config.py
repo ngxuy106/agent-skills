@@ -29,8 +29,8 @@ USER_AGENT = "TechBriefBot/1.0 (+local-personal-digest; Python-urllib)"
 DOMAINS: dict[str, dict[str, Any]] = {
     "edge_ai": {
         "label": "Edge AI & TinyML / NPU",
-        "priority": 1,
-        "quota": 12,
+        "priority": 3,
+        "quota": 8,
         "keywords": (
             "edge ai",
             "tinyml",
@@ -60,8 +60,8 @@ DOMAINS: dict[str, dict[str, Any]] = {
     },
     "ai_core": {
         "label": "AI & Mô hình nền tảng",
-        "priority": 2,
-        "quota": 8,
+        "priority": 4,
+        "quota": 7,
         "keywords": (
             "llm",
             "transformer",
@@ -80,13 +80,13 @@ DOMAINS: dict[str, dict[str, Any]] = {
     },
     "embedded_mcu": {
         "label": "Vi điều khiển & Nhúng",
-        "priority": 3,
-        "quota": 8,
+        "priority": 2,
+        "quota": 10,
         "keywords": (
-            "stm32",
+            "stm32", "stm32cube", "arduino", "pico", "rp2350", "nrf52", "nrf54",
+            "zephyr", "embedded linux", "device tree", "bootloader", "i2c", "can fd",
             "esp32",
             "esp-idf",
-            "zephyr",
             "freertos",
             "rtos",
             "firmware",
@@ -105,10 +105,11 @@ DOMAINS: dict[str, dict[str, Any]] = {
     },
     "pcb_hw": {
         "label": "Thiết kế PCB & Phần cứng",
-        "priority": 4,
-        "quota": 6,
+        "priority": 1,
+        "quota": 10,
         "keywords": (
-            "pcb",
+            "pcb", "pcba", "altium", "easyeda", "circuit design", "pcb design",
+            "signal integrity", "power integrity", "stackup", "routing", "drc", "dfm", "decoupling",
             "kicad",
             "schematic",
             "layout",
@@ -129,7 +130,7 @@ DOMAINS: dict[str, dict[str, Any]] = {
     "silicon_tech": {
         "label": "Bán dẫn & Kiến trúc lõi",
         "priority": 5,
-        "quota": 6,
+        "quota": 5,
         "keywords": (
             "risc-v",
             "semiconductor",
@@ -153,10 +154,12 @@ HOST_DELAYS_SEC: dict[str, float] = {
     "arxiv": 1.0,
     "github": 0.3,
     "gitlab": 0.3,
+    "hackaday": 0.5,
+    "nvidia": 0.5,
 }
 
 SOURCES: list[dict[str, Any]] = [
-    # 1. Edge AI / TinyML / NPU (Priority — 11 sources)
+    # 1. Edge AI / TinyML / NPU (11 sources)
     {
         "id": "hf_blog",
         "name": "Hugging Face Blog",
@@ -549,6 +552,43 @@ SOURCES: list[dict[str, Any]] = [
         "domain": "silicon_tech",
         "tier": "community",
         "host_group": "lobsters",
+    },
+    # Design practice, MCU ecosystem and major vendor announcements.
+    {
+        "id": "siemens_eda", "name": "Siemens EDA",
+        "url": "https://blogs.sw.siemens.com/electronic-systems-design/feed/",
+        "kind": "rss", "domain": "pcb_hw", "tier": "primary",
+        "host_group": "siemens",
+    },
+    {
+        "id": "hackaday_pcb", "name": "Hackaday PCB",
+        "url": "https://hackaday.com/tag/pcb/feed/",
+        "kind": "rss", "domain": "pcb_hw", "tier": "community",
+        "host_group": "hackaday",
+    },
+    {
+        "id": "arduino", "name": "Arduino Blog",
+        "url": "https://blog.arduino.cc/feed/",
+        "kind": "rss", "domain": "embedded_mcu", "tier": "primary",
+        "host_group": "arduino",
+    },
+    {
+        "id": "nvidia_news", "name": "NVIDIA Blog",
+        "url": "https://blogs.nvidia.com/feed/",
+        "kind": "rss", "domain": "ai_core", "tier": "primary",
+        "host_group": "nvidia",
+    },
+    {
+        "id": "altium", "name": "Altium Resources",
+        "url": "https://resources.altium.com/rss.xml",
+        "kind": "rss", "domain": "pcb_hw", "tier": "primary",
+        "host_group": "altium",
+    },
+    {
+        "id": "aws_iot", "name": "AWS IoT",
+        "url": "https://aws.amazon.com/blogs/iot/feed/",
+        "kind": "rss", "domain": "embedded_mcu", "tier": "primary",
+        "host_group": "aws",
     },
 ]
 
