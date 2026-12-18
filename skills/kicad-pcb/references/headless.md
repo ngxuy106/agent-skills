@@ -1,6 +1,6 @@
 # Làm việc khi không có GUI KiCad
 
-KiCad 9/10 IPC API chủ yếu phục vụ PCB Editor; không giả định nó cập nhật board từ schematic. `kicad-cli` chạy ERC/DRC/xuất file, không có lệnh Update PCB from Schematic. Xem tài liệu IPC hiện hành: https://dev-docs.kicad.org/en/apis-and-binding/ipc-api/for-addon-developers/index.html.
+KiCad 9/10 IPC API chủ yếu phục vụ PCB Editor; không giả định nó cập nhật board từ schematic. `kicad-cli` chạy ERC/DRC/xuất file, không có lệnh Update PCB from Schematic. Xem [tài liệu IPC API](https://dev-docs.kicad.org/en/apis-and-binding/ipc-api/for-addon-developers/index.html).
 
 1. **Ưu tiên:** nếu người dùng có thể mở KiCad, chuẩn bị schematic và footprint rồi hướng dẫn họ chạy Tools → Update PCB from Schematic (`F8`), lưu project. Sau đó tự chạy DRC `--schematic-parity` và kiểm diff.
 2. **Tự động hóa có giới hạn:** `kiutils` có thể đọc/ghi S-expression; `pcbnew` Python và `kipy`/IPC API có thể giúp chỉnh board khi đúng phiên bản. `skidl` có thể sinh schematic/netlist theo luồng riêng. Kiểm phiên bản và khả năng thực tế trước khi chọn; các công cụ này không mặc nhiên thay thế F8 hoặc bảo toàn mọi liên kết KiCad.

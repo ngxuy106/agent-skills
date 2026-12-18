@@ -1,12 +1,20 @@
 # KiCad CLI và kiểm chứng headless
 
-Nguồn: https://docs.kicad.org/10.0/en/cli/cli.html. Kiểm tra `--help` của phiên bản cài trên máy trước khi dùng tùy chọn có thể đổi giữa phiên bản.
+Nguồn tham chiếu: [tài liệu KiCad CLI 10.0](https://docs.kicad.org/10.0/en/cli/cli.html). Kiểm tra `--help` của phiên bản cài trên máy trước khi dùng tùy chọn có thể đổi giữa các bản KiCad 8/9/10.
 
-Gate tự động kèm skill: `python scripts/verify_project.py <project-folder>`. Để xuất sau khi ERC/DRC đạt, thêm `--export --layers 'F.Cu,B.Cu,F.Mask,B.Mask,F.Silkscreen,B.Silkscreen,Edge.Cuts'` và điều chỉnh lớp theo board. Script tạo evidence mới trong temp nếu không truyền `--output`; không sửa file KiCad, không tự chứng nhận Gerber. Script yêu cầu một cặp `.kicad_sch`/`.kicad_pcb` cùng tên ở thư mục gốc; trường hợp nhiều board phải chọn/kiểm từng cặp bằng quy trình riêng.
+## Gate tự động (`verify_project.py`)
 
-Script tìm `kicad-cli` trong PATH trên mọi hệ điều hành, sau đó tìm đường cài mặc định Windows hoặc macOS. Với Flatpak, tạo wrapper executable gọi `flatpak run ...` theo môi trường thực tế rồi truyền `--cli <wrapper>`; chưa có wrapper mặc định vì ID ứng dụng và cách chuyển đối số cần được kiểm tra tại máy dùng.
+Chạy [script kiểm chứng](../scripts/verify_project.py): `python scripts/verify_project.py <project-folder>`. Để xuất sau khi ERC/DRC đạt, thêm `--export --layers 'F.Cu,B.Cu,F.Mask,B.Mask,F.Silkscreen,B.Silkscreen,Edge.Cuts'` và điều chỉnh danh sách lớp (phân tách bằng dấu phẩy) theo stackup thực tế.
 
-`evidence.json` chỉ lưu số đếm và tối đa 30 mẫu mỗi report; đọc `erc.json`/`drc.json` đầy đủ để review mọi phát hiện. Gate coi severity `exclusion` là đã được loại trừ, nhưng vẫn ghi số lượng; các kiểm tra trong `ignored_checks` cũng cần review riêng. File Gerber/drill được kiểm header và tên lớp, chưa được nhập lại vào viewer để so hình học.
+- Nếu không truyền `--output`, script tự tạo thư mục mới trong temp để lưu kết quả. Nếu truyền `--output`, thư mục đích **không được tồn tại trước**.
+- Hỗ trợ `--timeout <giây>` (mặc định `300` giây cho mỗi lệnh `kicad-cli`).
+- Script không sửa file KiCad, bỏ qua thư mục `_restore_backup_*` và tự nhận diện 3 chế độ: `full` (`erc_drc_passed`, có `--schematic-parity`), `pcb_only` (`drc_only_passed`, chạy DRC không có `--schematic-parity` và ghi `parity_verified: false`), `sch_only` (`erc_only_passed`). Nếu có nhiều board hoặc tên `.kicad_sch`/`.kicad_pcb` lệch nhau, script dùng `.kicad_pro` duy nhất cùng stem để gỡ mơ hồ hoặc yêu cầu truyền `--sch` / `--pcb`.
+- Triage tất định trong `counts_by_triage` và `triage_summary` phân loại vi phạm thành `blocking`, `review`, `cosmetic`, `excluded` để ưu tiên sửa mà **không nới lỏng gate** (`passed` vẫn yêu cầu `active_violations == 0`). Truyền `--baseline <prev-evidence.json>` để xuất `baseline_diff` (`resolved`, `new`, `unchanged_types`, `net_active_delta`) qua các vòng sửa.
+- `evidence.json` chỉ lưu số đếm và tối đa 30 mẫu `sample_violations`; đọc `erc.json`/`drc.json` đầy đủ để review mọi phát hiện. Gate coi `exclusion` là đã loại trừ nhưng vẫn ghi số lượng; `ignored_checks` cần review riêng. File Gerber/drill được kiểm header và tên lớp, chưa thay thế kiểm hình học trong viewer.
+
+## Tìm `kicad-cli` theo hệ điều hành
+
+Script tìm `kicad-cli` trong PATH, sau đó tìm đường dẫn cài mặc định trên Windows hoặc macOS. Với Flatpak, tạo wrapper executable gọi `flatpak run ...` theo môi trường thực tế rồi truyền `--cli <wrapper>`.
 
 ```powershell
 $kicadCli = (Get-Command kicad-cli.exe -ErrorAction SilentlyContinue).Source
@@ -18,35 +26,39 @@ if (-not $kicadCli) { throw 'Không tìm thấy kicad-cli.exe' }
 & $kicadCli version
 ```
 
-Thay đường dẫn mẫu bằng file thật. Lưu report/output trong thư mục kết quả riêng; không ghi đè bản nguồn hoặc kết quả cũ ngoài phạm vi được giao. Kiểm `$LASTEXITCODE` và đọc report, vì có tùy chọn mới khiến violation trả exit code khác 0.
+## Chạy ERC và DRC
+
+Thay đường dẫn mẫu bằng file thật. Lưu report/output vào thư mục kết quả riêng; kiểm `$LASTEXITCODE` và đọc report vì các tùy chọn `--exit-code-violations` sẽ trả exit code khác 0 khi có vi phạm.
 
 ```powershell
 & $kicadCli sch erc --format json --severity-all --exit-code-violations --output 'out\erc.json' 'board.kicad_sch'
 & $kicadCli pcb drc --format json --severity-all --schematic-parity --refill-zones --exit-code-violations --output 'out\drc.json' 'board.kicad_pcb'
 ```
 
-`--refill-zones` kiểm trên zone đã cập nhật; không tự lưu PCB trừ khi chủ ý dùng `--save-board`. Nếu đổi schematic/PCB sau kiểm tra, chạy lại. Trước khi xuất chế tạo, xem các tùy chọn bằng `pcb export gerbers --help`, `pcb export drill --help`, `sch export bom --help`, `pcb export pos --help`; chọn layer và định dạng theo stackup/nhà gia công, rồi kiểm file đầu ra. Ví dụ hai lớp phổ biến:
+`--refill-zones` kiểm trên zone đã cập nhật nhưng không tự lưu PCB (trừ khi truyền `--save-board`). Nếu đổi schematic/PCB sau kiểm tra, chạy lại cả hai lệnh.
+
+## Xuất file sản xuất và kiểm tra trực quan
+
+Xem trước tùy chọn theo phiên bản trên máy bằng `pcb export gerbers --help`, `pcb export drill --help`, `sch export bom --help`, `pcb export pos --help`:
 
 ```powershell
 & $kicadCli pcb export gerbers --layers 'F.Cu,B.Cu,F.Mask,B.Mask,F.Silkscreen,B.Silkscreen,Edge.Cuts' --output 'out\gerbers' 'board.kicad_pcb'
 & $kicadCli pcb export drill --output 'out\gerbers' 'board.kicad_pcb'
-```
-
-Chỉ dùng ví dụ này sau khi xác nhận lớp thực tế; board lắp SMT có thể cần paste và position file. Kiểm Gerber/drill bằng viewer thay vì chỉ đếm file.
-
-Để xem các lớp mà không cần PCB Editor, xuất SVG/PDF. Các lệnh dưới đây đã có trong KiCad 10; kiểm `--help` trên phiên bản đang dùng:
-
-```powershell
-& $kicadCli sch export pdf --output 'out\schematic.pdf' 'board.kicad_sch'
-& $kicadCli pcb export svg --layers 'F.Cu,F.Silkscreen,Edge.Cuts' --output 'out\layers' 'board.kicad_pcb'
-& $kicadCli pcb export pdf --layers 'F.Cu,F.Silkscreen,Edge.Cuts' --output 'out\layers' 'board.kicad_pcb'
 & $kicadCli sch export bom --output 'out\bom.csv' 'board.kicad_sch'
 & $kicadCli pcb export pos --format csv --units mm --output 'out\position.csv' 'board.kicad_pcb'
 ```
 
-Xem từng lớp trên/dưới và mặt mask/paste theo stackup thực. SVG/PDF 2D không thay thế kiểm chiều cao/va chạm 3D. KiCad 10 có `pcb render`; kiểm `pcb render --help` trên bản đang dùng rồi xuất PNG/JPG, ví dụ `& $kicadCli pcb render --output 'out\board.png' 'board.kicad_pcb'`. Nếu không có lệnh này, dùng 3D Viewer/STEP hoặc ghi rõ chưa kiểm 3D. Không tự coi file xuất tồn tại là đã xem trực quan.
+Để kiểm tra từng lớp hoặc toàn bộ board không cần GUI:
 
-Trên Linux/CI, ví dụ tương đương:
+```powershell
+& $kicadCli sch export pdf --output 'out\schematic.pdf' 'board.kicad_sch'
+& $kicadCli pcb export svg --mode-multi --layers 'F.Cu,F.Silkscreen,Edge.Cuts' --output 'out\layers' 'board.kicad_pcb'
+& $kicadCli pcb export pdf --mode-separate --layers 'F.Cu,F.Silkscreen,Edge.Cuts' --output 'out\layers' 'board.kicad_pcb'
+```
+
+Lưu ý: Truyền tường minh `--mode-multi` cho `pcb export svg` và `--mode-separate` (hoặc `--mode-multipage --output 'out\layers.pdf'`) cho `pcb export pdf` để hành vi nhất quán giữa KiCad 8/9/10 khi xuất vào thư mục `'out\layers'`. KiCad 10 có lệnh `& $kicadCli pcb render --output 'out\board.png' 'board.kicad_pcb'` (nếu bản KiCad cũ hơn chưa có lệnh này, dùng 3D Viewer/STEP hoặc ghi rõ chưa kiểm 3D). Không tự coi file xuất tồn tại là đã kiểm trực quan.
+
+## Ví dụ Linux / CI và lưu ý thư viện
 
 ```bash
 cli="$(command -v kicad-cli)" || exit 1
@@ -56,4 +68,4 @@ mkdir -p out
 "$cli" pcb render --output out/board.png board.kicad_pcb
 ```
 
-Nếu có `--severity-all`, exclusions đã được đưa vào report. `ignored_checks` trong JSON là kiểm tra bị vô hiệu hóa và cần xem riêng. Với board khác máy thiết kế, xác nhận `.kicad_dru`, `fp-lib-table`, `sym-lib-table` và biến đường dẫn 3D model; lỗi thiếu thư viện/model không được diễn giải là board đạt.
+Nếu có `--severity-all`, `exclusions` đã được đưa vào report; `ignored_checks` trong JSON là kiểm tra bị tắt và cần rà soát riêng. Với board mở trên máy khác, xác nhận `.kicad_dru`, `fp-lib-table`, `sym-lib-table` và đường dẫn 3D model; lỗi thiếu thư viện không được diễn giải là board đạt.
