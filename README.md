@@ -18,7 +18,7 @@ Bộ sưu tập 16 Agent Skills chuẩn cấu trúc `skills/<skill-name>/SKILL.m
 | `report-architect` | Tạo báo cáo kỹ thuật / đồ án / Lab chuẩn Word (Times New Roman 14pt, lề A4 3-2-2-2 cm, mục lục, đánh số trang) và khử văn AI Việt–Anh | [`skills/report-architect/SKILL.md`](skills/report-architect/SKILL.md) |
 | `skilldev` | Tìm kiếm, thẩm định và đóng gói skill mới từ cộng đồng (`skilld.dev`, GitHub, Marketplace) | [`skills/skilldev/SKILL.md`](skills/skilldev/SKILL.md) |
 | `study` | Cố vấn học tập kỹ thuật đại học bám sát giáo trình NotebookLM, datasheet và barem chấm | [`skills/study/SKILL.md`](skills/study/SKILL.md) |
-| `tech-brief` | Tổng hợp bản tin xu thế công nghệ & Edge AI hằng ngày bằng tiếng Việt (Python stdlib-only, 27 nguồn mở, HTML tự chứa, kho lưu trữ Obsidian) | [`skills/tech-brief/SKILL.md`](skills/tech-brief/SKILL.md) |
+| `tech-brief` | Tổng hợp bản tin xu thế công nghệ & Edge AI hằng ngày bằng tiếng Việt (Python stdlib-only, 42 nguồn mở, HTML tự chứa, kho lưu trữ Obsidian) | [`skills/tech-brief/SKILL.md`](skills/tech-brief/SKILL.md) |
 | `ubuntu` | Tự động hóa giải bài tập và lập trình C chuẩn POSIX Linux trên máy ảo Ubuntu VirtualBox (Shared Folder) | [`skills/ubuntu/SKILL.md`](skills/ubuntu/SKILL.md) |
 | `uidesign` | Thiết kế, nâng cấp, tinh gọn và kiểm định giao diện web/dashboard (`frontend-design` + `impeccable` + nhánh mở rộng IoT/ESP32) | [`skills/uidesign/SKILL.md`](skills/uidesign/SKILL.md) |
 | `workflow-architect` | Thiết kế sơ đồ khối, luồng thuật toán và kiến trúc hệ thống bằng Mermaid hoặc xuất ảnh HD qua Python `diagrams` | [`skills/workflow-architect/SKILL.md`](skills/workflow-architect/SKILL.md) |

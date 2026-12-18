@@ -80,6 +80,13 @@ def _atom_link(entry: ET.Element) -> str:
     return fallback or _child_text(entry, ("id",))
 
 
+def _is_usable_thumbnail(url: str) -> bool:
+    low = url.lower()
+    if not low.startswith(("http://", "https://")):
+        return False
+    return not any(skip in low for skip in ("avatars.githubusercontent.com", "gravatar.com", "/favicon"))
+
+
 def _extract_image_url(node: ET.Element, raw_html: str = "") -> str:
     for child in node.iter():
         lname = _local_name(child.tag)
@@ -87,19 +94,21 @@ def _extract_image_url(node: ET.Element, raw_html: str = "") -> str:
             url = (child.attrib.get("url") or "").strip()
             mtype = (child.attrib.get("type") or "").lower()
             medium = (child.attrib.get("medium") or "").lower()
-            if url.startswith(("http://", "https://")) and (
+            if _is_usable_thumbnail(url) and (
                 lname == "thumbnail" or medium == "image" or mtype.startswith("image/") or not mtype
             ):
                 return url
         elif lname == "enclosure":
             url = (child.attrib.get("url") or "").strip()
             mtype = (child.attrib.get("type") or "").lower()
-            if url.startswith(("http://", "https://")) and mtype.startswith("image/"):
+            if _is_usable_thumbnail(url) and mtype.startswith("image/"):
                 return url
     if raw_html:
         m = _IMG_SRC_RE.search(raw_html)
         if m:
-            return html.unescape(m.group(1)).strip()
+            candidate = html.unescape(m.group(1)).strip()
+            if _is_usable_thumbnail(candidate):
+                return candidate
     return ""
 
 

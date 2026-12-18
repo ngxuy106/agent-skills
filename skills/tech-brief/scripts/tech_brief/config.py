@@ -19,6 +19,7 @@ DEFAULT_OBSIDIAN_DIR = Path(
 )
 
 MAX_TOTAL_CANDIDATES = 40
+MAX_ITEMS_PER_SOURCE = 3
 MAX_SUMMARY_CHARS = 420
 MAX_PAYLOAD_BYTES = 25000
 FETCH_TIMEOUT_SEC = 12
@@ -149,13 +150,13 @@ DOMAINS: dict[str, dict[str, Any]] = {
 }
 
 HOST_DELAYS_SEC: dict[str, float] = {
-    "reddit": 1.1,
     "arxiv": 1.0,
     "github": 0.3,
+    "gitlab": 0.3,
 }
 
 SOURCES: list[dict[str, Any]] = [
-    # 1. Edge AI / TinyML / NPU (Priority)
+    # 1. Edge AI / TinyML / NPU (Priority — 11 sources)
     {
         "id": "hf_blog",
         "name": "Hugging Face Blog",
@@ -166,6 +167,24 @@ SOURCES: list[dict[str, Any]] = [
         "host_group": "huggingface",
     },
     {
+        "id": "nvidia_dev",
+        "name": "NVIDIA Technical Blog",
+        "url": "https://developer.nvidia.com/blog/feed/",
+        "kind": "rss",
+        "domain": "edge_ai",
+        "tier": "primary",
+        "host_group": "nvidia",
+    },
+    {
+        "id": "pytorch_blog",
+        "name": "PyTorch Blog",
+        "url": "https://pytorch.org/blog/feed.xml",
+        "kind": "rss",
+        "domain": "edge_ai",
+        "tier": "primary",
+        "host_group": "pytorch",
+    },
+    {
         "id": "gh_llamacpp",
         "name": "llama.cpp Releases",
         "url": "https://github.com/ggml-org/llama.cpp/releases.atom",
@@ -173,6 +192,7 @@ SOURCES: list[dict[str, Any]] = [
         "domain": "edge_ai",
         "tier": "primary",
         "host_group": "github",
+        "max_per_source": 1,
     },
     {
         "id": "gh_onnxruntime",
@@ -182,6 +202,37 @@ SOURCES: list[dict[str, Any]] = [
         "domain": "edge_ai",
         "tier": "primary",
         "host_group": "github",
+        "max_per_source": 2,
+    },
+    {
+        "id": "gh_executorch",
+        "name": "ExecuTorch Releases",
+        "url": "https://github.com/pytorch/executorch/releases.atom",
+        "kind": "atom",
+        "domain": "edge_ai",
+        "tier": "primary",
+        "host_group": "github",
+        "max_per_source": 2,
+    },
+    {
+        "id": "gh_litert",
+        "name": "Google LiteRT Releases",
+        "url": "https://github.com/google-ai-edge/LiteRT/releases.atom",
+        "kind": "atom",
+        "domain": "edge_ai",
+        "tier": "primary",
+        "host_group": "github",
+        "max_per_source": 2,
+    },
+    {
+        "id": "gh_ollama",
+        "name": "Ollama Releases",
+        "url": "https://github.com/ollama/ollama/releases.atom",
+        "kind": "atom",
+        "domain": "edge_ai",
+        "tier": "primary",
+        "host_group": "github",
+        "max_per_source": 1,
     },
     {
         "id": "gh_esp_dl",
@@ -191,6 +242,7 @@ SOURCES: list[dict[str, Any]] = [
         "domain": "edge_ai",
         "tier": "primary",
         "host_group": "github",
+        "max_per_source": 2,
     },
     {
         "id": "cnx_software",
@@ -210,7 +262,7 @@ SOURCES: list[dict[str, Any]] = [
         "tier": "primary",
         "host_group": "arxiv",
     },
-    # 2. AI & Model Engineering
+    # 2. AI & Model Engineering (7 sources)
     {
         "id": "hf_daily_papers",
         "name": "Hugging Face Daily Papers",
@@ -256,15 +308,51 @@ SOURCES: list[dict[str, Any]] = [
         "tier": "primary",
         "host_group": "google_blog",
     },
-    # 3. MCU & Embedded Systems
     {
-        "id": "memfault_interrupt",
-        "name": "Memfault Interrupt",
-        "url": "https://interrupt.memfault.com/feed.xml",
-        "kind": "atom",
+        "id": "mit_ai",
+        "name": "MIT News AI",
+        "url": "https://news.mit.edu/topic/mitartificial-intelligence2-rss.xml",
+        "kind": "rss",
+        "domain": "ai_core",
+        "tier": "primary",
+        "host_group": "mit",
+    },
+    {
+        "id": "bair_blog",
+        "name": "BAIR Blog (UC Berkeley)",
+        "url": "https://bair.berkeley.edu/blog/feed.xml",
+        "kind": "rss",
+        "domain": "ai_core",
+        "tier": "primary",
+        "host_group": "berkeley",
+    },
+    # 3. MCU & Embedded Systems (10 sources)
+    {
+        "id": "espressif_dev",
+        "name": "Espressif Developer Portal",
+        "url": "https://developer.espressif.com/index.xml",
+        "kind": "rss",
         "domain": "embedded_mcu",
         "tier": "primary",
-        "host_group": "memfault",
+        "host_group": "espressif",
+    },
+    {
+        "id": "st_blog",
+        "name": "STMicroelectronics Blog",
+        "url": "https://blog.st.com/feed/",
+        "kind": "rss",
+        "domain": "embedded_mcu",
+        "tier": "primary",
+        "host_group": "st",
+    },
+    {
+        "id": "embedded_artistry",
+        "name": "Embedded Artistry",
+        "url": "https://embeddedartistry.com/feed/",
+        "kind": "rss",
+        "domain": "embedded_mcu",
+        "tier": "primary",
+        "host_group": "embedded_artistry",
     },
     {
         "id": "embedded_com",
@@ -276,6 +364,15 @@ SOURCES: list[dict[str, Any]] = [
         "host_group": "embedded_com",
     },
     {
+        "id": "linuxgizmos",
+        "name": "LinuxGizmos",
+        "url": "https://linuxgizmos.com/feed/",
+        "kind": "rss",
+        "domain": "embedded_mcu",
+        "tier": "primary",
+        "host_group": "linuxgizmos",
+    },
+    {
         "id": "gh_zephyr",
         "name": "Zephyr RTOS Releases",
         "url": "https://github.com/zephyrproject-rtos/zephyr/releases.atom",
@@ -283,6 +380,7 @@ SOURCES: list[dict[str, Any]] = [
         "domain": "embedded_mcu",
         "tier": "primary",
         "host_group": "github",
+        "max_per_source": 2,
     },
     {
         "id": "gh_espidf",
@@ -292,6 +390,27 @@ SOURCES: list[dict[str, Any]] = [
         "domain": "embedded_mcu",
         "tier": "primary",
         "host_group": "github",
+        "max_per_source": 2,
+    },
+    {
+        "id": "gh_freertos",
+        "name": "FreeRTOS Kernel Releases",
+        "url": "https://github.com/FreeRTOS/FreeRTOS-Kernel/releases.atom",
+        "kind": "atom",
+        "domain": "embedded_mcu",
+        "tier": "primary",
+        "host_group": "github",
+        "max_per_source": 2,
+    },
+    {
+        "id": "gh_micropython",
+        "name": "MicroPython Releases",
+        "url": "https://github.com/micropython/micropython/releases.atom",
+        "kind": "atom",
+        "domain": "embedded_mcu",
+        "tier": "primary",
+        "host_group": "github",
+        "max_per_source": 2,
     },
     {
         "id": "rpi_news",
@@ -302,34 +421,7 @@ SOURCES: list[dict[str, Any]] = [
         "tier": "primary",
         "host_group": "rpi",
     },
-    {
-        "id": "reddit_embedded",
-        "name": "r/embedded",
-        "url": "https://www.reddit.com/r/embedded/hot.rss?limit=15",
-        "kind": "rss",
-        "domain": "embedded_mcu",
-        "tier": "community",
-        "host_group": "reddit",
-    },
-    {
-        "id": "reddit_esp32",
-        "name": "r/esp32",
-        "url": "https://www.reddit.com/r/esp32/hot.rss?limit=15",
-        "kind": "rss",
-        "domain": "embedded_mcu",
-        "tier": "community",
-        "host_group": "reddit",
-    },
-    {
-        "id": "reddit_stm32",
-        "name": "r/stm32",
-        "url": "https://www.reddit.com/r/stm32/hot.rss?limit=15",
-        "kind": "rss",
-        "domain": "embedded_mcu",
-        "tier": "community",
-        "host_group": "reddit",
-    },
-    # 4. PCB Design & Hardware
+    # 4. PCB Design & Hardware (7 sources)
     {
         "id": "hackaday",
         "name": "Hackaday",
@@ -349,6 +441,43 @@ SOURCES: list[dict[str, Any]] = [
         "host_group": "kicad",
     },
     {
+        "id": "gh_kicad",
+        "name": "KiCad Releases",
+        "url": "https://gitlab.com/kicad/code/kicad/-/tags?format=atom",
+        "kind": "atom",
+        "domain": "pcb_hw",
+        "tier": "primary",
+        "host_group": "gitlab",
+        "max_per_source": 1,
+    },
+    {
+        "id": "electronics_lab",
+        "name": "Electronics-Lab",
+        "url": "https://www.electronics-lab.com/feed/",
+        "kind": "rss",
+        "domain": "pcb_hw",
+        "tier": "primary",
+        "host_group": "electronics_lab",
+    },
+    {
+        "id": "eevblog",
+        "name": "EEVblog",
+        "url": "https://www.eevblog.com/feed/",
+        "kind": "rss",
+        "domain": "pcb_hw",
+        "tier": "community",
+        "host_group": "eevblog",
+    },
+    {
+        "id": "oshpark",
+        "name": "OSH Park Blog",
+        "url": "https://blog.oshpark.com/feed/",
+        "kind": "rss",
+        "domain": "pcb_hw",
+        "tier": "primary",
+        "host_group": "oshpark",
+    },
+    {
         "id": "adafruit_blog",
         "name": "Adafruit Blog",
         "url": "https://blog.adafruit.com/feed/",
@@ -357,33 +486,15 @@ SOURCES: list[dict[str, Any]] = [
         "tier": "primary",
         "host_group": "adafruit",
     },
+    # 5. Semiconductors & Core Engineering Tech (7 sources)
     {
-        "id": "reddit_pcb",
-        "name": "r/PrintedCircuitBoard",
-        "url": "https://www.reddit.com/r/PrintedCircuitBoard/hot.rss?limit=15",
-        "kind": "rss",
-        "domain": "pcb_hw",
-        "tier": "community",
-        "host_group": "reddit",
-    },
-    # 5. Semiconductors & Core Engineering Tech
-    {
-        "id": "ieee_spectrum",
-        "name": "IEEE Spectrum",
-        "url": "https://spectrum.ieee.org/feeds/feed.rss",
+        "id": "semiengineering",
+        "name": "Semiconductor Engineering",
+        "url": "https://semiengineering.com/feed/",
         "kind": "rss",
         "domain": "silicon_tech",
         "tier": "primary",
-        "host_group": "ieee",
-    },
-    {
-        "id": "lobsters",
-        "name": "Lobste.rs",
-        "url": "https://lobste.rs/rss",
-        "kind": "rss",
-        "domain": "silicon_tech",
-        "tier": "community",
-        "host_group": "lobsters",
+        "host_group": "semiengineering",
     },
     {
         "id": "chips_and_cheese",
@@ -395,6 +506,24 @@ SOURCES: list[dict[str, Any]] = [
         "host_group": "chipsandcheese",
     },
     {
+        "id": "servethehome",
+        "name": "ServeTheHome",
+        "url": "https://www.servethehome.com/feed/",
+        "kind": "rss",
+        "domain": "silicon_tech",
+        "tier": "primary",
+        "host_group": "servethehome",
+    },
+    {
+        "id": "ieee_spectrum",
+        "name": "IEEE Spectrum",
+        "url": "https://spectrum.ieee.org/feeds/feed.rss",
+        "kind": "rss",
+        "domain": "silicon_tech",
+        "tier": "primary",
+        "host_group": "ieee",
+    },
+    {
         "id": "riscv_blog",
         "name": "RISC-V International",
         "url": "https://riscv.org/feed/",
@@ -402,6 +531,24 @@ SOURCES: list[dict[str, Any]] = [
         "domain": "silicon_tech",
         "tier": "primary",
         "host_group": "riscv",
+    },
+    {
+        "id": "lwn",
+        "name": "LWN.net",
+        "url": "https://lwn.net/headlines/rss",
+        "kind": "rss",
+        "domain": "silicon_tech",
+        "tier": "primary",
+        "host_group": "lwn",
+    },
+    {
+        "id": "lobsters",
+        "name": "Lobste.rs",
+        "url": "https://lobste.rs/rss",
+        "kind": "rss",
+        "domain": "silicon_tech",
+        "tier": "community",
+        "host_group": "lobsters",
     },
 ]
 

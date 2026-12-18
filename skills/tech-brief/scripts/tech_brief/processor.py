@@ -14,9 +14,11 @@ from urllib.parse import parse_qsl, urlencode, urlparse, urlunparse
 from . import SCHEMA_VERSION
 from .config import (
     DOMAINS,
+    MAX_ITEMS_PER_SOURCE,
     MAX_PAYLOAD_BYTES,
     MAX_TOTAL_CANDIDATES,
     SEEN_RETENTION_DAYS,
+    SOURCES,
 )
 
 _TRACKING_PARAMS = {"fbclid", "gclid", "mc_cid", "mc_eid", "ref", "source"}
@@ -114,6 +116,10 @@ def _compute_score(item: dict[str, Any], now_utc: datetime) -> tuple[float, dict
 
 
 def _select_with_quotas(candidates: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    source_caps = {
+        s["id"]: int(s.get("max_per_source", MAX_ITEMS_PER_SOURCE))
+        for s in SOURCES
+    }
     by_domain: dict[str, list[dict[str, Any]]] = {d: [] for d in DOMAINS}
     for c in candidates:
         by_domain.setdefault(c["domain"], []).append(c)
@@ -122,16 +128,40 @@ def _select_with_quotas(candidates: list[dict[str, Any]]) -> list[dict[str, Any]
 
     selected: list[dict[str, Any]] = []
     seen_ids: set[str] = set()
+    source_counts: dict[str, int] = {}
+
     for domain_id, meta in DOMAINS.items():
-        for item in by_domain.get(domain_id, [])[: meta["quota"]]:
-            if item["id"] not in seen_ids:
-                selected.append(item)
-                seen_ids.add(item["id"])
+        taken = 0
+        for item in by_domain.get(domain_id, []):
+            if taken >= meta["quota"]:
+                break
+            sid = item.get("source_id", "")
+            cap = source_caps.get(sid, MAX_ITEMS_PER_SOURCE)
+            if item["id"] in seen_ids or source_counts.get(sid, 0) >= cap:
+                continue
+            selected.append(item)
+            seen_ids.add(item["id"])
+            source_counts[sid] = source_counts.get(sid, 0) + 1
+            taken += 1
 
     if len(selected) < MAX_TOTAL_CANDIDATES:
         leftovers = [c for c in candidates if c["id"] not in seen_ids]
         leftovers.sort(key=lambda x: x["score"], reverse=True)
-        selected.extend(leftovers[: MAX_TOTAL_CANDIDATES - len(selected)])
+        for item in leftovers:
+            if len(selected) >= MAX_TOTAL_CANDIDATES:
+                break
+            sid = item.get("source_id", "")
+            cap = source_caps.get(sid, MAX_ITEMS_PER_SOURCE)
+            if source_counts.get(sid, 0) >= cap:
+                continue
+            selected.append(item)
+            seen_ids.add(item["id"])
+            source_counts[sid] = source_counts.get(sid, 0) + 1
+
+    if len(selected) < MAX_TOTAL_CANDIDATES:
+        remaining = [c for c in candidates if c["id"] not in seen_ids]
+        remaining.sort(key=lambda x: x["score"], reverse=True)
+        selected.extend(remaining[: MAX_TOTAL_CANDIDATES - len(selected)])
 
     selected.sort(key=lambda x: (DOMAINS.get(x["domain"], {}).get("priority", 9), -x["score"]))
     return selected[:MAX_TOTAL_CANDIDATES]
@@ -151,10 +181,20 @@ def _enforce_byte_cap(payload: dict[str, Any]) -> dict[str, Any]:
             payload["funnel"]["payload_bytes"] = len(encoded)
             return payload
     while len(payload["items"]) > 10:
-        payload["items"].pop()
+        counts: dict[str, int] = {}
+        for it in payload["items"]:
+            d = it.get("domain", "")
+            counts[d] = counts.get(d, 0) + 1
+        max_count = max(counts.values())
+        drop_idx = max(
+            (i for i, it in enumerate(payload["items"]) if counts.get(it.get("domain", ""), 0) == max_count),
+            key=lambda i: (-payload["items"][i].get("score", 0.0), i),
+        )
+        payload["items"].pop(drop_idx)
         encoded = json.dumps(payload, ensure_ascii=False, indent=2).encode("utf-8")
         if len(encoded) <= MAX_PAYLOAD_BYTES:
             break
+    payload["funnel"]["final_candidates"] = len(payload["items"])
     payload["funnel"]["payload_bytes"] = len(encoded)
     return payload
 
