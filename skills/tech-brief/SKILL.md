@@ -15,6 +15,10 @@ Quy trình 4 bước biến dữ liệu thô đã lọc từ `scripts/tech_brief
 > - Thư mục dữ liệu & HTML đầu ra: `$TECH_BRIEF_DATA_DIR` (mặc định: `.workspace/tech_brief/` tại thư mục làm việc hiện tại).
 > - Thư mục xuất Obsidian: truyền `--obsidian-dir "<đường_dẫn_vault>/Tech Briefs"` hoặc đặt biến môi trường `TECH_BRIEF_OBSIDIAN_DIR` (mặc định: `.workspace/tech_brief/obsidian_export/Tech Briefs`).
 
+## Giao diện đọc tin
+
+Khi thiết kế hoặc điều chỉnh HTML, dùng skill `uidesign` nếu có, ưu tiên bản Gemini tại `~/.gemini/config/skills/uidesign/SKILL.md` và mẫu Bản tin nhanh. Giữ mẫu HTML chạy độc lập khi máy chưa cài skill thiết kế. Chọn xu thế để đọc tóm tắt, chọn chuyên mục để lọc dòng tin. Số thứ tự theo thứ tự biên tập, không phải điểm xếp hạng. Kiểm tra tiêu đề dài, chuyển kỳ, đọc nhanh và giao diện hẹp sau khi đổi template. Khi cập nhật tin thường ngày chỉ cần render bằng mẫu hiện có.
+
 ## Quy trình thực hiện
 
 ### Bước 1: Thu thập & Lọc ứng viên mới

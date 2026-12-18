@@ -5,27 +5,27 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tech Brief — Bản tin Công nghệ &amp; Edge AI</title>
+<title>Tech Brief — Công nghệ &amp; Edge AI</title>
 <link rel="stylesheet" href="./assets/lora/font.css">
 <link rel="stylesheet" href="./assets/manrope/font.css">
 <style>
 :root {
-  --bg: #f6f4ee;
+  --bg: #f5f7f6;
   --bg-glow: radial-gradient(56rem 24rem at 15% -4%, rgba(15, 76, 129, 0.08), transparent 65%);
   --surface: #ffffff;
-  --surface-2: #ede9df;
-  --surface-tint: #f3efe4;
-  --glass: rgba(250, 248, 243, 0.84);
+  --surface-2: #e8eeeb;
+  --surface-tint: #edf4f1;
+  --glass: rgba(247, 250, 249, 0.84);
   --dock-bg: rgba(22, 25, 34, 0.88);
   --dock-ink: #f4f6fb;
   --text: #15181e;
   --text-2: #363e4b;
   --muted: #656e7e;
-  --border: #e3ded2;
-  --border-strong: #cbc4b5;
+  --border: #dce5e1;
+  --border-strong: #b9ccc6;
   --rim: rgba(255, 255, 255, 0.65);
-  --accent: #0f528c;
-  --accent-soft: #e5eff9;
+  --accent: #086655;
+  --accent-soft: #dbf2ec;
   --edge: #b45309;
   --edge-soft: #fef3c7;
   --ok: #15803d;
@@ -257,46 +257,48 @@ kbd {
   font-size: 0.76rem; font-weight: 600; color: var(--muted);
   border: 1px solid var(--border); background: var(--surface);
 }
-.trends-layout {
-  display: grid; grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr);
-  gap: 14px; margin-bottom: 26px; align-items: stretch;
+.wordmark::before {content:"";display:inline-block;width:16px;height:16px;margin-right:9px;background:repeating-linear-gradient(90deg,var(--accent) 0 4px,transparent 4px 6px);transform:skew(-17deg)}
+.masthead h1 {font:800 clamp(1.7rem,3.6vw,3rem)/1.18 var(--sans);letter-spacing:-.055em}
+.masthead {align-items:center;padding:10px 0 22px}
+.trends-toggle {display:inline-flex;align-items:center;min-height:36px}
+.trends-layout {display:grid;grid-template-columns:minmax(0,1.52fr) minmax(0,1fr);gap:20px}
+.trends-layout.is-collapsed {display:none}
+.trend-lead {position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at top right,#12594f,transparent 68%),#09262f;color:white;border-radius:18px;padding:clamp(22px,2.5vw,38px);display:flex;flex-direction:column;gap:18px;overflow-wrap:anywhere}
+.trend-lead:only-child {grid-column:1/-1}
+.signal-art {position:absolute;right:-35px;top:-18px;width:52%;height:105px;z-index:-1;opacity:.38;pointer-events:none}
+.trend-kicker {color:#8af2cf;font:700 .83rem var(--mono)}
+.trend-title {margin:0;font:600 clamp(1.45rem,2.15vw,2.1rem)/1.29 var(--serif);letter-spacing:-.027em;text-wrap:balance}
+.trend-desc {margin:0;color:#d8e9e7;font-size:.96rem;line-height:1.67;max-width:72ch}
+.trend-pills {display:flex;flex-wrap:wrap;gap:8px;margin-top:auto}
+.trend-lead .pill-btn {background:#ffffff12;color:#eafff9;border-color:#ffffff47;min-height:38px;text-align:left}
+.trend-lead .pill-btn:hover {background:#a1f8db;color:#082923}
+.trend-stack {display:flex;flex-direction:column;gap:5px}
+.trend-choice {display:grid;grid-template-columns:28px 1fr;gap:10px;align-items:baseline;flex:1;text-align:left;line-height:1.45;font-size:.94rem;font-weight:700;overflow-wrap:anywhere;border-bottom:1px solid var(--border);padding:14px;color:var(--text)}
+.trend-num {font:600 .86rem var(--mono);color:var(--accent)}
+.trend-choice:hover {background:var(--surface-2)}
+.trend-choice[aria-pressed=true] {background:var(--accent-soft);border-radius:12px;color:var(--accent);border-color:transparent}
+.feed-heading {font-size:1.55rem;letter-spacing:-.04em;margin:32px 0 14px;scroll-margin-top:0}
+@media(min-width:981px){.story-title{font-size:1.32rem}}
+@media(max-width:980px){
+ .trend-stack {grid-row:1;flex-direction:row;flex-wrap:wrap}
+ .trend-choice {display:block;flex:1 1 44px;padding:0;min-height:44px;text-align:center;border:1px solid var(--border);border-radius:12px}
+ .choice-title {display:none}
+ .trend-lead {gap:14px}
+ .trend-lead .pill-btn {min-height:44px}
 }
-.trend-lead {
-  position: relative; overflow: hidden;
-  background: var(--surface-tint);
-  border: 1px solid var(--border); border-top: 3px solid var(--edge);
-  border-radius: 14px; padding: 18px 20px;
-  box-shadow: var(--shadow-sm), inset 0 1px 0 var(--rim);
-  display: flex; flex-direction: column; gap: 9px;
+@media(max-width:640px){
+ .trends-head .count-sub,.cmd-trigger kbd {display:none}
+ .masthead-sub {font-size:.75rem}
+ .top-right .cmd-trigger {min-width:40px;justify-content:center}
+ .top-right .tb-bar {flex:auto;justify-content:space-around}
+ .top-right .tb-btn {min-height:38px}
+ .trend-lead {padding:20px}
+ .trend-title {font-size:1.32rem}
+ .signal-art {width:42%;height:72px}
+ .page .story-grid {grid-template-columns:minmax(0,1fr)}
+ .page .story-media {width:100%;height:150px}
 }
-.trend-num {
-  font: 700 0.74rem/1 var(--mono); color: var(--muted); letter-spacing: 0.06em;
-}
-.trend-kicker {
-  display: flex; align-items: center; justify-content: space-between; gap: 8px;
-  font-size: 0.76rem; font-weight: 700;
-}
-.sig-high { color: var(--edge); }
-.sig-med { color: var(--accent); }
-.trend-lead .trend-title {
-  margin: 0; font-family: var(--serif); font-size: clamp(1.12rem, 1.6vw, 1.32rem);
-  line-height: 1.28; letter-spacing: -0.015em;
-}
-.trend-desc { margin: 0; font-size: 0.87rem; color: var(--text-2); line-height: 1.56; }
-.trend-stack {
-  background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
-  box-shadow: var(--shadow-sm), inset 0 1px 0 var(--rim);
-  display: flex; flex-direction: column;
-}
-.trend-row {
-  padding: 15px 18px; display: flex; flex-direction: column; gap: 6px;
-  border-bottom: 1px solid var(--border);
-}
-.trend-row:last-child { border-bottom: none; }
-.trend-row .trend-title {
-  margin: 0; font-family: var(--serif); font-size: 1rem; line-height: 1.32;
-}
-.trend-pills { display: flex; flex-wrap: wrap; gap: 5px; margin-top: auto; padding-top: 4px; }
+@media(prefers-reduced-motion:no-preference){.trend-choice{transition:background .18s}}
 .pill-btn {
   font-size: 0.73rem; font-weight: 600; padding: 2px 9px; min-height: 24px;
   border-radius: 999px; background: var(--surface-2); color: var(--text-2);
@@ -402,7 +404,7 @@ kbd {
 .story-title:hover { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
 .story-summary { margin: 0 0 8px; color: var(--text-2); max-width: 72ch; }
 .story-why {
-  margin: 0; font-size: 0.87rem; color: var(--muted); max-width: 72ch;
+  margin: 0; font-size: 0.91rem; color: var(--text-2); max-width: 72ch;
   padding: 5px 0 5px 11px; border-left: 2px solid var(--border-strong);
 }
 .story-why strong { color: var(--text-2); font-weight: 700; }
@@ -510,22 +512,19 @@ body[data-density="scan"] .story-foot { margin-top: 4px; justify-content: flex-e
   border: 1px dashed var(--border-strong); border-radius: var(--radius); margin-top: 12px; font-size: 0.9rem;
 }
 
-/* =========================================================
-   FLOATING GLASS READING DOCK (Bottom Pill Toolbar)
-   ========================================================= */
+/* Reading controls stay at the edge of the reading column. */
+html {scroll-padding-top:calc(var(--header-height, 64px) + 68px)}
 .floating-dock {
-  position: fixed; bottom: max(14px, env(safe-area-inset-bottom)); left: 50%;
-  transform: translate(-50%, 18px); opacity: 0; pointer-events: none; z-index: 45;
-  display: inline-flex; align-items: center; gap: 4px; max-width: calc(100vw - 20px);
-  padding: 5px; border-radius: 999px;
-  background: var(--dock-bg); color: var(--dock-ink);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.16);
-  backdrop-filter: blur(18px) saturate(1.6);
-  transition: opacity 200ms ease, transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  position:sticky; top:var(--header-height,64px); z-index:25;
+  display:flex;align-items:center;justify-content:center;gap:4px;
+  background:var(--dock-bg);color:var(--dock-ink);border-radius:12px;
+  padding:5px;margin:10px 0 0;backdrop-filter:blur(16px);
 }
-body.is-scrolled .floating-dock {
-  opacity: 1; pointer-events: auto; transform: translate(-50%, 0);
+@media(max-width:980px){
+  .topbar {position:relative}
+  .floating-dock {top:0}
+  html {scroll-padding-top:64px}
+  .floating-dock .dock-btn {min-height:40px}
 }
 .dock-stat {
   padding: 0 10px; font-size: 0.76rem; font-weight: 700; font-variant-numeric: tabular-nums;
@@ -740,7 +739,7 @@ __ICON_SPRITE__
 <div class="page">
   <div class="masthead">
     <div>
-      <h1>Bản tin Công nghệ &amp; Edge AI</h1>
+      <h1>Công nghệ &amp; Edge AI</h1>
       <div class="masthead-sub" id="masthead-sub"></div>
     </div>
     <span id="mode-badge"></span>
@@ -750,6 +749,7 @@ __ICON_SPRITE__
 
   <section id="trends-section"></section>
 
+  <h2 class="feed-heading" tabindex="-1">Dòng tin</h2>
   <div class="reading-grid">
     <div class="feed-col">
       <div class="controls">
@@ -774,6 +774,26 @@ __ICON_SPRITE__
           <span class="count-label" id="visible-count"></span>
         </div>
       </div>
+      <!-- Sticky Reading Dock -->
+<nav class="floating-dock" aria-label="Thanh điều khiển đọc nhanh">
+  <span class="dock-stat" id="dock-prog">0/0</span>
+  <span class="dock-sep" aria-hidden="true"></span>
+  <button type="button" class="dock-btn" id="dock-unread" aria-pressed="false" title="Lọc bài chưa đọc">
+    <svg class="ic" aria-hidden="true"><use href="#ic-check"></use></svg>
+    <span class="dock-label">Chưa đọc</span>
+  </button>
+  <button type="button" class="dock-btn" id="dock-saved" aria-pressed="false" title="Lọc bài đã lưu">
+    <svg class="ic" aria-hidden="true"><use href="#ic-bookmark"></use></svg>
+    <span class="dock-label">Đã lưu</span>
+  </button>
+  <button type="button" class="dock-btn" id="dock-cmd" title="Mở bảng lệnh nhanh (Ctrl+K)">
+    <svg class="ic" aria-hidden="true"><use href="#ic-command"></use></svg>
+    <span class="dock-label">Lệnh</span>
+  </button>
+  <button type="button" class="dock-btn" id="dock-top" title="Lên đầu trang" aria-label="Lên đầu trang">
+    <svg class="ic" aria-hidden="true" style="transform:rotate(90deg)"><use href="#ic-chevron-left"></use></svg>
+  </button>
+</nav>
       <main id="stories-list" class="stories"></main>
     </div>
 
@@ -804,26 +824,7 @@ __ICON_SPRITE__
   </div>
 </div>
 
-<!-- Floating Glass Reading Dock -->
-<nav class="floating-dock" aria-label="Thanh điều khiển đọc nhanh">
-  <span class="dock-stat" id="dock-prog">0/0</span>
-  <span class="dock-sep" aria-hidden="true"></span>
-  <button type="button" class="dock-btn" id="dock-unread" aria-pressed="false" title="Lọc bài chưa đọc">
-    <svg class="ic" aria-hidden="true"><use href="#ic-check"></use></svg>
-    <span class="dock-label">Chưa đọc</span>
-  </button>
-  <button type="button" class="dock-btn" id="dock-saved" aria-pressed="false" title="Lọc bài đã lưu">
-    <svg class="ic" aria-hidden="true"><use href="#ic-bookmark"></use></svg>
-    <span class="dock-label">Đã lưu</span>
-  </button>
-  <button type="button" class="dock-btn" id="dock-cmd" title="Mở bảng lệnh nhanh (Ctrl+K)">
-    <svg class="ic" aria-hidden="true"><use href="#ic-command"></use></svg>
-    <span class="dock-label">Lệnh</span>
-  </button>
-  <button type="button" class="dock-btn" id="dock-top" title="Lên đầu trang" aria-label="Lên đầu trang">
-    <svg class="ic" aria-hidden="true" style="transform:rotate(90deg)"><use href="#ic-chevron-left"></use></svg>
-  </button>
-</nav>
+
 
 <!-- Command Palette Dialog -->
 <dialog class="cmd-dialog" id="cmd-dialog" aria-labelledby="cmd-title">
@@ -975,7 +976,7 @@ __ICON_SPRITE__
     const h = document.documentElement;
     const max = Math.max(1, h.scrollHeight - h.clientHeight);
     document.getElementById("scroll-bar").style.width = `${Math.min(100, (h.scrollTop / max) * 100)}%`;
-    document.body.classList.toggle("is-scrolled", window.scrollY > 160);
+
   }, { passive: true });
 
   // Theme, Scale, Density, Overflow Menu, Roving Toolbar
@@ -1173,13 +1174,17 @@ __ICON_SPRITE__
   document.getElementById("kbd-close").onclick = () => kbdDlg.close();
   kbdDlg.addEventListener("click", (e) => { if (e.target === kbdDlg) kbdDlg.close(); });
 
-  // Asymmetric Editorial Meta Trends (Lead + Stack)
+  // Linked trend index and reading panel
+  const bar = document.querySelector(".topbar");
+  if(window.ResizeObserver) new ResizeObserver(()=>{
+    document.documentElement.style.setProperty("--header-height",bar.offsetHeight+"px");
+  }).observe(bar);
   const trendsSec = document.getElementById("trends-section");
   if (trends.length) {
     const head = el("div", "trends-head");
     const lbl = el("div", "section-label");
-    lbl.appendChild(el("span", "", "Xu thế Meta hôm nay"));
-    lbl.appendChild(el("span", "count-sub", `${trends.length} điểm nhấn`));
+    lbl.appendChild(el("span", "", "Xu thế nổi bật"));
+    lbl.appendChild(el("span", "count-sub", `${trends.length} xu thế`));
     const tBtn = el("button", "trends-toggle", "Ẩn xu thế");
     tBtn.type = "button"; tBtn.setAttribute("aria-expanded", "true");
     head.appendChild(lbl); head.appendChild(tBtn);
@@ -1197,39 +1202,60 @@ __ICON_SPRITE__
       (t.domains || []).forEach((d) => {
         const b = el("button", `pill-btn${d === "edge_ai" ? " edge" : ""}`, (domains[d] || {}).label || d);
         b.type = "button";
-        b.onclick = () => { activeDomain = d; focusedIndex = -1; renderAll(); document.getElementById("domain-tabs").scrollIntoView({ behavior: "smooth", block: "nearest" }); };
+        b.appendChild(document.createTextNode(" ↘"));
+        b.onclick = () => {
+          activeDomain = d; focusedIndex = -1; renderAll();
+          const heading = document.querySelector(".feed-heading");
+          heading.focus({preventScroll:true});
+          heading.scrollIntoView({block:"start"});
+          const tab = document.querySelector(".tab.active");
+          if(tab){
+            const strip = tab.closest(".pill-scroll");
+            if(tab.offsetLeft + tab.offsetWidth > strip.clientWidth) strip.scrollLeft = tab.offsetLeft - 10;
+            else strip.scrollLeft = 0;
+          }
+        };
         pills.appendChild(b);
       });
       return pills;
     };
 
-    const lead = trends[0];
-    const leadCard = el("article", "trend-lead");
-    const lk = el("div", "trend-kicker");
-    lk.appendChild(el("span", lead.signal_level === "high" ? "sig-high" : "sig-med", lead.signal_level === "high" ? "● Tín hiệu mạnh" : "● Đáng chú ý"));
-    lk.appendChild(el("span", "trend-num", "01"));
-    leadCard.appendChild(lk);
-    leadCard.appendChild(el("h2", "trend-title", lead.title));
-    leadCard.appendChild(el("p", "trend-desc", lead.summary));
-    leadCard.appendChild(buildPills(lead));
-    layout.appendChild(leadCard);
-
-    if (trends.length > 1) {
-      const stack = el("div", "trend-stack");
-      trends.slice(1).forEach((t, i) => {
-        const row = el("article", "trend-row");
-        const rk = el("div", "trend-kicker");
-        const isHigh = t.signal_level === "high";
-        rk.appendChild(el("span", isHigh ? "sig-high" : "sig-med", isHigh ? "● Tín hiệu mạnh" : (t.signal_level === "emerging" ? "● Mới nổi" : "● Đáng chú ý")));
-        rk.appendChild(el("span", "trend-num", `0${i + 2}`));
-        row.appendChild(rk);
-        row.appendChild(el("h2", "trend-title", t.title));
-        row.appendChild(el("p", "trend-desc", t.summary));
-        row.appendChild(buildPills(t));
-        stack.appendChild(row);
-      });
-      layout.appendChild(stack);
+    const panel = el("article", "trend-lead");
+    panel.id = "current-trend";
+    panel.setAttribute("aria-live","polite");
+    const index = el("div","trend-stack");
+    index.setAttribute("role","group");
+    index.setAttribute("aria-label","Chọn xu thế");
+    const art = document.createElementNS("http://www.w3.org/2000/svg","svg");
+    art.setAttribute("class","signal-art");
+    art.setAttribute("aria-hidden","true");
+    art.setAttribute("viewBox","0 0 320 100");
+    for(let i=0;i<17;i++){
+      const path = document.createElementNS(art.namespaceURI,"path");
+      path.setAttribute("d",`M0 ${12+i*2} C110 ${-50+i*5} 120 ${155-i*4} 320 ${12+i*3}`);
+      path.setAttribute("fill","none");
+      path.setAttribute("stroke","#66ecbb");
+      art.appendChild(path);
     }
+    const showTrend = (i) => {
+      const t = trends[i];
+      const signal = t.signal_level === "high" ? "Tín hiệu mạnh" : t.signal_level === "emerging" ? "Mới nổi" : "Đáng chú ý";
+      panel.replaceChildren(art,el("div","trend-kicker",`${String(i+1).padStart(2,"0")} / ${trends.length} · ${signal}`),
+        el("h2","trend-title",t.title),el("p","trend-desc",t.summary),buildPills(t));
+      Array.from(index.children).forEach((btn,k)=>btn.setAttribute("aria-pressed",String(k===i)));
+    };
+    trends.forEach((t,i)=>{
+      const btn = el("button","trend-choice");
+      btn.type = "button";
+      btn.setAttribute("aria-controls",panel.id);
+      btn.setAttribute("aria-label",`Xu thế ${i+1}: ${t.title}`);
+      btn.append(el("span","trend-num",String(i+1).padStart(2,"0")),el("span","choice-title",t.title));
+      btn.onclick = ()=>showTrend(i);
+      index.appendChild(btn);
+    });
+    layout.appendChild(panel);
+    if(trends.length>1) layout.appendChild(index);
+    showTrend(0);
     trendsSec.appendChild(layout);
   }
 
