@@ -1,0 +1,50 @@
+---
+name: tech-brief
+description: >-
+  Tổng hợp bản tin xu thế công nghệ hằng ngày (Edge AI, AI, Vi điều khiển/Nhúng,
+  Thiết kế PCB, Bán dẫn) bằng tiếng Việt từ nguồn RSS/Atom/API mở, xuất HTML tự
+  chứa và ghi chú Obsidian. Kích hoạt khi gọi /tech-brief hoặc khi người dùng yêu
+  cầu cập nhật bản tin công nghệ, xu thế meta AI/nhúng hằng ngày.
+---
+
+# Tech Brief — Trợ lý Tổng hợp Bản tin Công nghệ & Edge AI (`/tech-brief`)
+
+Quy trình 4 bước biến dữ liệu thô đã lọc từ `scripts/tech_brief.py` (Python 3.12 stdlib-only, 0 dependency ngoài) thành bản tin phân tích xu thế tiếng Việt có chiều sâu kỹ thuật, chi phí 0 đồng.
+
+> **Đường dẫn mặc định (Portable):**
+> - Thư mục dữ liệu & HTML đầu ra: `$TECH_BRIEF_DATA_DIR` (mặc định: `.workspace/tech_brief/` tại thư mục làm việc hiện tại).
+> - Thư mục xuất Obsidian: truyền `--obsidian-dir "<đường_dẫn_vault>/Tech Briefs"` hoặc đặt biến môi trường `TECH_BRIEF_OBSIDIAN_DIR` (mặc định: `.workspace/tech_brief/obsidian_export/Tech Briefs`).
+
+## Quy trình thực hiện
+
+### Bước 1: Thu thập & Lọc ứng viên mới
+Chạy lệnh lấy tin từ thư mục skill (thay `<SKILL_DIR>` bằng đường dẫn tới thư mục chứa `SKILL.md` này):
+```bash
+python "<SKILL_DIR>/scripts/tech_brief.py" fetch
+```
+Kiểm tra nhanh dòng tóm tắt đầu ra (`ok / 304 / failed`, số ứng viên và dung lượng `<= 25000` bytes).
+
+### Bước 2: Đọc gói ứng viên gọn nhẹ
+Đọc file `.workspace/tech_brief/raw_candidates.json` (và `.workspace/tech_brief/source_health.json` nếu cần lưu ý nguồn lỗi). Tuyệt đối không tự ý bịa URL hoặc gộp thông tin ngoài dữ liệu thực tế trong `raw_candidates.json`.
+
+### Bước 3: Biên tập bản tin tiếng Việt (`brief_YYYY-MM-DD.json`)
+Tổng hợp từ `raw_candidates.json` thành file `.workspace/tech_brief/brief_YYYY-MM-DD.json` chuẩn `schema_version: 1`:
+- **`meta_trends` (3–5 xu thế):** Rút ra các dịch chuyển kỹ thuật nổi bật xuyên suốt nhiều nguồn (ưu tiên nhóm `edge_ai`), dùng `domains` hợp lệ (`edge_ai`, `ai_core`, `embedded_mcu`, `pcb_hw`, `silicon_tech`) và `signal_level` (`high` | `medium` | `emerging`).
+- **`items` (12–18 mục giá trị nhất):**
+  - Giữ **nguyên văn** `id`, `url` (và `discussion_url`, `image_url` nếu có) từ `raw_candidates.json`.
+  - Chọn `domain` chính xác nhất cho từng bài (`edge_ai`, `ai_core`, `embedded_mcu`, `pcb_hw`, `silicon_tech`).
+  - Viết `summary_vi` súc tích (1–2 câu rõ cơ chế/con số kỹ thuật) và `why_it_matters_vi` (tác động thực tế tới kỹ sư Edge AI / nhúng / phần cứng).
+
+### Bước 4: Kiểm định, Kết xuất & Mở xem (Validation)
+Chạy tuần tự 3 lệnh sau để kiểm tra schema + URL chống ảo giác, xuất HTML tự chứa + Obsidian Markdown, và mở trình duyệt:
+```bash
+python "<SKILL_DIR>/scripts/tech_brief.py" validate .workspace/tech_brief/brief_YYYY-MM-DD.json
+python "<SKILL_DIR>/scripts/tech_brief.py" render --date YYYY-MM-DD --obsidian
+python "<SKILL_DIR>/scripts/tech_brief.py" open
+```
+*(Nếu muốn xuất vào Obsidian Vault cụ thể, thêm `--obsidian-dir "<Vault>/Tech Briefs"` vào lệnh `render`.)*
+
+## Kiểm chứng (Validation)
+- `validate` trả về Exit Code `0` và báo `Validated brief saved` (xác nhận 100% URL tồn tại nguyên văn trong `raw_candidates.json`).
+- Mở `.workspace/tech_brief/doc_tin.html` để xem giao diện đọc bản tin (Light/Dark Mode, theo dõi tiến độ đọc, bookmark, phím tắt `/ j k m b d h ?`).
+- Kiểm tra kho Obsidian đích gồm: `00 - Trung tâm Bản tin Công nghệ (MOC).md`, `00 - Kho Bản tin Công nghệ.base`, nhật ký ngày `01 - Nhật ký theo ngày/YYYY/YYYY-MM/` và 5 trang tổng hợp `02 - Lưu trữ theo Chuyên mục/`.
